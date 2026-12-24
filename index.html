@@ -462,14 +462,109 @@
             overflow-wrap: break-word;
         }
 
-        .service-entry .service-resources {
-            margin-top: 0.6rem;
-            font-size: 0.88rem;
+        .course-links {
+            display: grid;
+            gap: 0.6rem;
+            margin: 0.85rem 0;
         }
 
-        .service-resources a {
-            text-decoration: underline;
-            text-underline-offset: 0.2em;
+        .course-links a {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            min-height: 3.4rem;
+            box-sizing: border-box;
+            padding: 0 1rem;
+            border-radius: 7px;
+            color: var(--ink);
+            font-size: 0.95rem;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .course-links a::before {
+            content: "";
+            position: absolute;
+            z-index: -2;
+            inset: -12px;
+            background: radial-gradient(ellipse 32% 150% at 72% 0%, var(--wash), transparent),
+                        radial-gradient(ellipse 28% 145% at 90% 110%, var(--tint), transparent),
+                        var(--paper);
+            filter: blur(8px);
+        }
+
+        .course-links svg {
+            flex: 1 1 0;
+            min-width: 0;
+            max-width: 15rem;
+            height: 3.4rem;
+            margin-left: auto;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.6;
+            opacity: 0.45;
+            filter: blur(0.9px);
+            mask-image: linear-gradient(to right, transparent, black 45%, black 85%, transparent);
+        }
+
+        .course-links a::after {
+            content: "";
+            flex: none;
+            width: 0.42rem;
+            height: 0.42rem;
+            border: solid currentColor;
+            border-width: 1.5px 1.5px 0 0;
+            transform: rotate(45deg);
+        }
+
+        .course-links a:is(:hover, :focus-visible) {
+            box-shadow: inset 0 0 0 1px currentColor;
+            text-decoration: none;
+        }
+
+        .course-organization {
+            --ink: #194875;
+            --paper: #eff6fe;
+            --wash: #a9cefc;
+            --tint: #9ee4ef;
+        }
+
+        .course-theory {
+            --ink: #533981;
+            --paper: #f5f2ff;
+            --wash: #d2c3fb;
+            --tint: #f5c8e7;
+        }
+
+        .course-ml {
+            --ink: #10594e;
+            --paper: #ecf9f6;
+            --wash: #99dece;
+            --tint: #c5eda7;
+        }
+
+        .course-cpp {
+            --ink: #793d20;
+            --paper: #fff5ed;
+            --wash: #ffd595;
+            --tint: #ffb39d;
+        }
+
+        .phd-guide {
+            --ink: #8a1c2c;
+            --paper: #ffeded;
+            --wash: #ff999e;
+            --tint: #ff7786;
+            text-wrap: balance;
+        }
+
+        .phd-guide svg {
+            min-width: 4.5rem;
+            mask-image: none;
         }
 
         footer {
@@ -715,7 +810,7 @@
                     </p>
                     <p>
                         Before I started my senior undergraduate journey, I have spent wonderful summers at <a href="https://www.tencent.com/" target="_blank" rel="noopener noreferrer">Tencent</a> and <a href="https://lins-lab.github.io/" target="_blank" rel="noopener noreferrer">LINs Lab</a>, <a href="https://www.westlake.edu.cn/" target="_blank" rel="noopener noreferrer">Westlake University</a>.
-                        My work has been recognized by Core Technical Contributor on OpenTenbase and Expert on the <a href="https://hunyuan.tencent.com/" target="_blank" rel="noopener noreferrer">Tencent Hunyuan</a> Think Tank.
+                        My work has been recognized by &ldquo;Core Technical Contributor on OpenTenbase&rdquo; and &ldquo;Expert on the <a href="https://hunyuan.tencent.com/" target="_blank" rel="noopener noreferrer">Tencent Hunyuan</a> Think Tank&rdquo;.
                     </p>
                     <p>
                         My research focuses on <strong>Systems for ML</strong>, with an emphasis on improving the runtime efficiency of modern systems, including LLM serving systems and databases that integrate LLMs.
@@ -859,19 +954,57 @@
                         <p>I connect my studies with field research and social practice. I was recognized as an Outstanding Participant in Social Practice at Wuhan University and led teams whose research reports received university first and third prizes.</p>
                     </div>
                     <div class="service-entry">
-                        <h3>Student Leadership</h3>
-                        <p>I currently serve as class monitor of Wuhan University's 2024 Hongyi Honor Class and as a Tencent Cloud AI Campus Ambassador.</p>
+                        <h3>Student Leadership &amp; Invited Talks</h3>
+                        <p>I currently serve as class monitor of Wuhan University's 2024 Hongyi Honor Class and as a Tencent Cloud AI Campus Ambassador. I was also invited to share my research experience with the 2026 Hongyi Honor Class in the School of Computer Science and the 2025 and 2026 Ziqiang Classes in the School of Artificial Intelligence at Wuhan University.</p>
                     </div>
                     <div class="service-entry">
                         <h3>Notes</h3>
-                        <p>My course notes have attracted tens of thousands of views on Zhihu and other platforms, received positive reader feedback, and earned a Wuhan University Excellence Award. I also shared research experience and study advice at the opening class meeting of the 2026 Hongyi Honor Class.</p>
-                        <p class="service-resources">
-                            <a href="notes/computer-organization/index.html">Computer Organization</a> &middot;
-                            <a href="notes/theory-of-computation/index.html">Theory of Computation</a> &middot;
-                            <a href="notes/machine-learning/index.html">Machine Learning</a> &middot;
-                            <a href="notes/cpp/index.html">C++ Programming</a> &middot;
-                            <a href="service/phd-application-guide/index.html">PhD Application &amp; Research Guide</a>
-                        </p>
+                        <p>My course notes have attracted tens of thousands of views on Zhihu and other platforms and received positive feedback from readers.</p>
+                        <nav class="course-links" aria-label="Course notes and PhD application guide">
+                            <a class="course-organization" href="notes/computer-organization/index.html">
+                                Computer Organization
+                                <svg aria-hidden="true" viewBox="22 0 240 56" preserveAspectRatio="xMidYMid slice">
+                                    <rect x="122" y="8" width="40" height="40" rx="4"/>
+                                    <rect x="131" y="17" width="22" height="22" rx="2"/>
+                                    <path d="M0 3h57l12 12h53M22 23h100M0 32h122M15 54h64l13-13h30M162 15h24l18-18M162 23h78M162 32h32l14 14h32M162 41h14l18 18M130 0v8m8 0V0m8 0v8m8 0V0M130 48v8m8 0v-8m8 0v8m8 0v-8"/>
+                                </svg>
+                            </a>
+                            <a class="course-theory" href="notes/theory-of-computation/index.html">
+                                Theory of Computation
+                                <svg aria-hidden="true" viewBox="0 0 240 56" preserveAspectRatio="xMidYMid slice">
+                                    <circle cx="45" cy="28" r="13"/><circle cx="118" cy="28" r="13"/>
+                                    <circle cx="191" cy="28" r="15"/><circle cx="191" cy="28" r="10"/>
+                                    <path d="M0 28h32m26 0h47l-6-5m6 5-6 5m31-10q24-27 48-2l-1-7m1 7-8-1m8 15q-24 27-48-2l1 7m-1-7 8 1M112 16c-19-27 31-27 12 0M206 28h34"/>
+                                </svg>
+                            </a>
+                            <a class="course-ml" href="notes/machine-learning/index.html">
+                                Machine Learning
+                                <svg aria-hidden="true" viewBox="0 0 240 56" preserveAspectRatio="xMidYMid slice">
+                                    <path stroke-width="1" d="M0 28 60 13 120 6 180 13 240 28 180 43 120 50 60 43 0 28M60 13l60 15 60 15-60-37-60 37 60-15 60-15-60 37z"/>
+                                    <g fill="currentColor">
+                                        <circle cx="60" cy="13" r="4"/><circle cx="60" cy="43" r="4"/>
+                                        <circle cx="120" cy="6" r="4"/><circle cx="120" cy="28" r="4"/><circle cx="120" cy="50" r="4"/>
+                                        <circle cx="180" cy="13" r="4"/><circle cx="180" cy="43" r="4"/>
+                                    </g>
+                                </svg>
+                            </a>
+                            <a class="course-cpp" href="notes/cpp/index.html">
+                                C++ Programming
+                                <svg aria-hidden="true" viewBox="23 0 240 56" preserveAspectRatio="xMidYMid slice">
+                                    <path stroke-width="3" d="M0 10h45m9 0h27M12 22h24m9 0h48M26 34h36m8 0h16M12 46h30m8 0h28M127 14l-16 14 16 14m23-34-13 40m23-34 16 14-16 14M194 10h46m-32 12h32m-32 12h20m-34 12h46"/>
+                                </svg>
+                            </a>
+                            <a class="phd-guide" href="service/phd-application-guide/index.html">
+                                PhD Application &amp; Research Guide
+                                <svg aria-hidden="true" viewBox="0 0 80 56" stroke-linejoin="round" stroke-width="2">
+                                    <path fill="currentColor" fill-opacity=".3" d="M19 25v14q21 15 42 0V25L40 34z"/>
+                                    <path fill="currentColor" fill-opacity=".18" d="M5 20 40 6l35 14-35 14z"/>
+                                    <path d="M40 20l28 5v12" stroke-width="2"/>
+                                    <circle cx="40" cy="20" r="2" fill="currentColor"/>
+                                    <path d="M68 35l-2 10h4z" fill="currentColor"/>
+                                </svg>
+                            </a>
+                        </nav>
                     </div>
                 </div>
             </section>
