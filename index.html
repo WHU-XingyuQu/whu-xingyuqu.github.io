@@ -462,6 +462,36 @@
             overflow-wrap: break-word;
         }
 
+        .talk-list {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            font-size: 0.95rem;
+        }
+
+        .talk-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 1rem;
+            line-height: 1.5;
+        }
+
+        .talk-list li + li {
+            margin-top: 0.75rem;
+        }
+
+        .talk-list small {
+            display: block;
+            color: var(--muted-color);
+            font-size: 0.88rem;
+        }
+
+        .talk-list a {
+            padding: 0.7rem 0;
+            margin: -0.7rem 0;
+        }
+
         .course-links {
             display: grid;
             gap: 0.6rem;
@@ -954,8 +984,26 @@
                         <p>I connect my studies with field research and social practice. I was recognized as an Outstanding Participant in Social Practice at Wuhan University and led teams whose research reports received university first and third prizes.</p>
                     </div>
                     <div class="service-entry">
-                        <h3>Student Leadership &amp; Invited Talks</h3>
-                        <p>I currently serve as class monitor of Wuhan University's 2024 Hongyi Honor Class and as a Tencent Cloud AI Campus Ambassador. I was also invited to share my research experience with the 2026 Hongyi Honor Class in the School of Computer Science and the 2025 and 2026 Ziqiang Classes in the School of Artificial Intelligence at Wuhan University.</p>
+                        <h3>Student Leadership</h3>
+                        <p>I currently serve as class monitor of Wuhan University's 2024 Hongyi Honor Class and as a Tencent Cloud AI Campus Ambassador.</p>
+                    </div>
+                    <div class="service-entry">
+                        <h3>Invited Talks</h3>
+                        <ul class="talk-list">
+                            <li>
+                                <span>
+                                    <strong>Undergraduate Life and Research</strong>
+                                    <small>2026 Hongyi Honor Class, School of Computer Science, Wuhan&nbsp;University</small>
+                                </span>
+                                <a href="assets/service/talks/hongyi-undergraduate-research.pdf" target="_blank" rel="noopener noreferrer" aria-label="Slides for the Hongyi Honor Class talk (PDF)">Slides</a>
+                            </li>
+                            <li>
+                                <span>
+                                    <strong>How to Grow as a Researcher</strong>
+                                    <small>2025 and 2026 Ziqiang Classes, School of Artificial Intelligence, Wuhan&nbsp;University</small>
+                                </span>
+                            </li>
+                        </ul>
                     </div>
                     <div class="service-entry">
                         <h3>Notes</h3>
