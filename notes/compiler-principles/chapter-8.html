@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="给每个条件找真、假两个去处，再把空着的目标补上。用一段十二行四元式把 gen、M、N 和 nextlist 放回同一张纸。">
+    <title>编译原理 · 第 8 讲 短路求值、回填与四元式 | 曲星宇</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <a class="site-name" href="https://whu-xingyuqu.github.io/">Xingyu Qu</a>
+        <nav aria-label="笔记导航">
+            <a href="https://whu-xingyuqu.github.io/notes/index.html">课程笔记</a>
+            <a href="index.html">本课程</a>
+            <a href="https://whu-xingyuqu.github.io/#service">返回主页</a>
+        </nav>
+    </header>
+    <main class="article-shell">
+        <article class="note-article" id="top">
+            <header class="article-header">
+                <p class="eyebrow">编译原理 · 期末复习</p>
+                <h1>短路求值、回填与四元式</h1>
+                <p class="article-summary">给每个条件找真、假两个去处，再把空着的目标补上。用一段十二行四元式把 gen、M、N 和 nextlist 放回同一张纸。</p>
+                <div class="article-meta"><span>第 8 讲</span><span>2026 秋季</span><span>武汉大学期末速成攻略</span></div>
+            </header>
+            <div class="article-body text-note-body">
+<nav class="chapter-outline" aria-label="本讲目录"><h2>本讲内容</h2><ol><li><a href="#labels">三地址码填空，先把标号翻译成人话</a></li><li><a href="#terms">代码行和回填表分两栏写</a></li><li><a href="#boolean">三个条件，亲手连两条边</a></li><li><a href="#twelve">循环里套 if，为什么可以写出十二行</a></li><li><a href="#repeat">while 和 repeat 的入口刚好换位</a></li></ol></nav>
+<h2 id="labels">三地址码填空，先把标号翻译成人话</h2>
+<p>2025–26 学年网安第二学期第六题的外层条件为 <code>not ((a&gt;b) or (x=c and d&lt;e))</code>。循环体中，若 <code>(f&lt;g) and not (x&gt;h)</code> 就 continue，否则给 x 加 2，然后执行 <code>z := x*y</code>。</p>
+<p>先标出 L0 是循环判断，L1 是循环体，L2 是 else，L3 是循环出口。每一行都有两条路，一条写在 goto 后面，另一条自然落到下一行。先决定两条路分别做什么，再选 if 或 ifnot。</p>
+<pre tabindex="0"><code>L0   if    (a&gt;b) goto L3
+     ifnot (x=c) goto L1
+     if    (d&lt;e) goto L3
+L1   ifnot (f&lt;g) goto L2
+     ifnot (x&gt;h) goto L0
+L2   t0 := x+2
+     x  := t0
+     t1 := x*y
+     z  := t1
+     goto L0
+L3   …</code></pre>
+<p>第二行最值得检查。走到这里说明 a&gt;b 为假，若 x=c 也为假，整个括号已经为假，外层 not 为真，可以直接进入循环体。第五行若 x&gt;h 为假，内层条件成立，continue 直接跳回 L0，连 z 的赋值也跳过。</p>
+<blockquote><p>记住短路的时机。A and B 在 A 假时结束，A or B 在 A 真时结束，not 交换真、假出口。具体用 if 还是 ifnot 还取决于哪条路排在下一行。</p></blockquote>
+<h2 id="terms">代码行和回填表分两栏写</h2>
+<p>三地址码是中间代码的形式。四元式按 <code>(op, arg1, arg2, result)</code> 存储，<code>t = a+b</code> 写成 <code>(+, a, b, t)</code>，赋值 <code>x = t</code> 写成 <code>(:=, t, _, x)</code>。三元式通常用指令位置引用中间结果。跳转四元式的最后一栏放目标地址，下文用 ? 表示待填，用 _ 表示无用。</p>
+<div class="sheet" role="region" aria-label="回填概念对照" tabindex="0"><table><thead><tr><th scope="col">记号</th><th scope="col">草稿纸上发生什么</th></tr></thead><tbody><tr><td>nextinstr</td><td>下一条将要生成的指令号，一个整数</td></tr><tr><td>gen 或 emit</td><td>写出一条新指令，nextinstr 加一</td></tr><tr><td>makelist(i)</td><td>建一条只含指令号 i 的待填链</td></tr><tr><td>merge(p,q)</td><td>把目标相同的两条待填链合并</td></tr><tr><td>backpatch(p,j)</td><td>把 p 内各条指令的目标改为 j，指令数不变</td></tr><tr><td>B.truelist / falselist</td><td>B 为真或假时，目标仍空着的跳转指令号</td></tr><tr><td>S.nextlist</td><td>S 完成后应去后继语句、目标还没确定的跳转指令号</td></tr></tbody></table></div>
+<p>如果第 100、102 行都要跳到 108，写 <code>backpatch({100,102},108)</code>。大括号里存着要回去改的行，108 才是目的地。普通赋值执行完可以顺着往下走，所以它的 nextlist 通常为空。</p>
+<h2 id="boolean">三个条件，亲手连两条边</h2>
+<p>自拟例子 <code>A or (B and not C)</code>，其中 A、B、C 是三个关系判断。按每个关系生成一条真跳、一条无条件假跳的模板，先写出六条跳转。</p>
+<pre tabindex="0"><code>100  if A goto ?         101  goto ?
+102  if B goto ?         103  goto ?
+104  if C goto ?         105  goto ?</code></pre>
+<ol>
+<li>A 为假才看右边，<code>backpatch({101},102)</code>。A 的真链 {100} 保留。</li>
+<li>B 为真才看 not C，<code>backpatch({102},104)</code>。B 的假链 {103} 保留。</li>
+<li>not C 直接交换 C 的两条链，真链 {105}，假链 {104}。</li>
+<li>整体真链是 {100,105}，假链是 {103,104}。这四个目标留给外层语句决定。</li>
+</ol>
+<div class="formula-block">and 回填左真链，合并两条假链。or 回填左假链，合并两条真链。</div>
+<h2 id="twelve">循环里套 if，为什么可以写出十二行</h2>
+<p>按复习时练过的结构自拟一题。这里将每个关系判断拆成两行，算术先写临时变量再赋值。若题目指定其他模板，相同语义可以有不同的行数。</p>
+<pre tabindex="0"><code>while a &lt; b and c &lt; d do
+    if x &gt; 0 then x := y + z
+             else x := y - z</code></pre>
+<p>左栏代码是最终结果。自己写时，跳转目的地尚不清楚就先填 ?，同时在右侧记下本行的归属。</p>
+<pre tabindex="0"><code>100  (j&lt;, a, b, 102)      A 真，接第二个判断
+101  (j,  _, _, 112)      A 假，退出
+102  (j&lt;, c, d, 104)      B 真，进入循环体
+103  (j,  _, _, 112)      B 假，退出
+104  (j&gt;, x, 0, 106)      C 真，进入 then
+105  (j,  _, _, 109)      C 假，进入 else
+106  (+,  y, z, t1)
+107  (:=, t1, _, x)
+108  (j,  _, _, 100)      N 跳过 else，下一步重新判断
+109  (-,  y, z, t2)
+110  (:=, t2, _, x)
+111  (j,  _, _, 100)      循环体末尾回跳</code></pre>
+<p>112 是后继入口。100 到 111 共 12 行，含 6 条条件相关的跳转、4 条运算与赋值、1 条跳过 else 和 1 条循环回跳。若漏掉 108，执行完加法又会执行减法。</p>
+<div class="sheet" role="region" aria-label="随生成顺序记录回填" tabindex="0"><table><thead><tr><th scope="col">写到哪里</th><th scope="col">要记的属性或动作</th></tr></thead><tbody><tr><td>生成 100 前</td><td>循环条件入口 M₁.instr = 100</td></tr><tr><td>将要写 102</td><td>把 101 的目标填成 102。外层假链最终是 {101,103}</td></tr><tr><td>将要写 104</td><td>M₂.instr = 104，把 102 的目标填成 104</td></tr><tr><td>将要写 106</td><td>then 入口为 106，回填 {104}</td></tr><tr><td>刚写完 107</td><td>N.nextlist = makelist(108)，再 gen(goto ?)，占用 108</td></tr><tr><td>将要写 109</td><td>else 入口为 109，回填 {105}</td></tr><tr><td>合并 if 的出口</td><td>两个赋值的 nextlist 都为空，合并后只剩 {108}</td></tr><tr><td>结束 while</td><td>backpatch({108},100)，另生成 111 回到 100。循环的 nextlist 为 {101,103}</td></tr><tr><td>知道后继为 112</td><td>backpatch({101,103},112)</td></tr></tbody></table></div>
+<p><strong>M 只记位置，N 还要发出跳转。</strong> 若在 if 之后、循环结束之前再加 <code>k := k+1</code>，那么第 108 行要先去执行 k 的更新。循环体的后继由具体的语句次序决定。</p>
+<h2 id="repeat">while 和 repeat 的入口刚好换位</h2>
+<p>2023–24 学年网安第三学期第五题。两个 M 都推 ε，值为出现位置的 nextinstr。对照写出不含 break、continue 的基本规则。</p>
+<pre tabindex="0"><code>S → while M₁ (B) M₂ S₁
+    backpatch(B.truelist, M₂.instr)
+    backpatch(S₁.nextlist, M₁.instr)
+    gen(goto M₁.instr)
+    S.nextlist = B.falselist
+
+S → repeat M₁ S₁ until M₂ B
+    backpatch(S₁.nextlist, M₂.instr)
+    backpatch(B.falselist, M₁.instr)
+    S.nextlist = B.truelist</code></pre>
+<p>while 先判断，真进循环体。repeat 先做一次循环体，条件假才重来。两者的 continue 都应转到本轮之后的条件判断处，break 都转到整个循环的出口。</p>
+<details><summary>真题练习 · repeat time = time + 1 until time = 100，若从 100 行开始怎么填？</summary>
+<pre tabindex="0"><code>100  (+,  time, 1,   t1)
+101  (:=, t1,   _,   time)
+102  (j=, time, 100, 104)
+103  (j,  _,    _,   100)</code></pre>
+<p>M₁.instr = 100，M₂.instr = 102。赋值的 nextlist 为空。条件真链 {102}，假链 {103}。先把 103 回填到 100，S.nextlist 交出 {102}。等后继入口 104 确定，再填入 102 的第四栏。第 102 行的第三栏 100 是比较常数。</p>
+</details>
+            </div>
+        </article>
+        <nav class="article-pagination" aria-label="相邻章节">
+            <a href="chapter-7.html">← 第 7 讲</a>
+            <a href="index.html">系列目录</a>
+            <a href="chapter-9.html">第 9 讲 →</a>
+        </nav>
+    </main>
+</body>
+</html>

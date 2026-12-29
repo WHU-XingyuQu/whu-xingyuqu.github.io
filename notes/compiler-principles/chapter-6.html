@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="用弘毅卷的二进制串算初态闭包，再给出后缀文法的全部规范 LR(1) 项目集和分析表。">
+    <title>编译原理 · 第 6 讲 LR(1) 展望符与项目集 | 曲星宇</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <a class="site-name" href="https://whu-xingyuqu.github.io/">Xingyu Qu</a>
+        <nav aria-label="笔记导航">
+            <a href="https://whu-xingyuqu.github.io/notes/index.html">课程笔记</a>
+            <a href="index.html">本课程</a>
+            <a href="https://whu-xingyuqu.github.io/#service">返回主页</a>
+        </nav>
+    </header>
+    <main class="article-shell">
+        <article class="note-article" id="top">
+            <header class="article-header">
+                <p class="eyebrow">编译原理 · 期末复习</p>
+                <h1>LR(1) 展望符与项目集</h1>
+                <p class="article-summary">用弘毅卷的二进制串算初态闭包，再给出后缀文法的全部规范 LR(1) 项目集和分析表。</p>
+                <div class="article-meta"><span>第 6 讲</span><span>2026 秋季</span><span>武汉大学期末速成攻略</span></div>
+            </header>
+            <div class="article-body text-note-body">
+<nav class="chapter-outline" aria-label="本讲目录"><h2>本讲内容</h2><ol><li><a href="#compare">拿到题先看标题里的三个字母</a></li><li><a href="#lookahead">移点带过去，展开重新算</a></li><li><a href="#binary">弘毅第四题的初态为何会有四个展望符</a></li><li><a href="#full">后缀表达式的完整规范 LR(1) 例题</a></li><li><a href="#check">冲突会不会消失</a></li></ol></nav>
+<h2 id="compare">拿到题先看标题里的三个字母</h2>
+<div class="sheet" role="region" aria-label="三种分析方法对比" tabindex="0"><table><thead><tr><th scope="col">方法</th><th scope="col">构造自动机用什么项目</th><th scope="col">普通完成项目在哪些列归约</th></tr></thead><tbody><tr><td>LR(0)</td><td>LR(0) 项目</td><td>所有终结符和结束符</td></tr><tr><td>SLR(1)</td><td>LR(0) 项目</td><td>产生式左部的 FOLLOW 集</td></tr><tr><td>规范 LR(1)</td><td>带展望符的 LR(1) 项目</td><td>该完成项目自己的展望符</td></tr></tbody></table></div>
+<p>三者的拓广完成项目都只在结束符列接受。题目说“给定 LR(0) 自动机，构造 SLR(1) 表”，两个名称都对，分别限定了画图和填归约列的方法。</p>
+<h2 id="lookahead">移点带过去，展开重新算</h2>
+<p>看到 <code>[A → α·Bβ, a]</code>，圈出点后的 B，再把 <strong>B 后面剩下的 β 和原展望符 a 拼起来</strong>。对 B 的每条产生式 <code>B → γ</code>，为每个 b ∈ FIRST(βa) 加入 <code>[B → ·γ, b]</code>。</p>
+<div class="sheet" role="region" aria-label="FIRST 的三种情形" tabindex="0"><table><thead><tr><th scope="col">母项目</th><th scope="col">β</th><th scope="col">给新项目的展望符</th></tr></thead><tbody><tr><td>[A → ·Bc, #]</td><td>c</td><td>c</td></tr><tr><td>[A → ·B, #]</td><td>ε</td><td>#</td></tr><tr><td>[A → ·BC, #]，C → c 或 ε</td><td>C</td><td>c 和 #</td></tr></tbody></table></div>
+<p>若在自动机上沿 B 边移点，原项目变成 <code>[A → αB·β, a]</code>，它保留 a。到新状态后再展开其他非终结符，才会重新算 FIRST。点后若是终结符，就没有闭包展开。</p>
+<h2 id="binary">弘毅第四题的初态为何会有四个展望符</h2>
+<p>2025–26 学年第一学期弘毅班第四题。小数点用普通句点 <code>.</code>，项目中的位置用 <code>·</code>，两者在草稿上最好也写出区别。</p>
+<pre tabindex="0"><code>S′ → S
+S  → L.L | L
+L  → LL | B
+B  → 0 | 1</code></pre>
+<ol>
+<li>从 <code>[S′ → ·S, #]</code> 出发，先给两条 S 项目传 #。</li>
+<li><code>[S → ·L.L, #]</code> 中第一个 L 后面紧跟小数点，给 L 的两条产生式传入小数点。<code>[S → ·L, #]</code> 再传入 #。</li>
+<li><code>[L → ·LL, a]</code> 中第一个 L 后面还有一个 L。L 不可空且能以 0、1 开头，所以 L 的两条产生式再多出 0 和 1。</li>
+<li><code>[L → ·B, a]</code> 的 B 后没有别的符号，B 的两条产生式继承上述全部展望符。</li>
+</ol>
+<p>将同一状态中，点和产生式都相同的项目合写。用 U 表示 {., #, 0, 1}，得到完整初态。</p>
+<pre tabindex="0"><code>I₀
+[S′ → ·S,    #]
+[S  → ·L.L,  #]
+[S  → ·L,    #]
+[L  → ·LL,   U]
+[L  → ·B,    U]
+[B  → ·0,    U]
+[B  → ·1,    U]</code></pre>
+<p>若已经画过某条产生式，新来的是不同的展望符，仍要继续传播。只写 <code>[B → ·0, #]</code> 会漏掉中间三种输入。</p>
+<h2 id="full">后缀表达式的完整规范 LR(1) 例题</h2>
+<p>2023–24 学年网安第三学期第四题。原卷用 $，这里统一写 #。产生式从 0 开始依次是 <code>E′ → E</code>，<code>E → EE+</code>，<code>E → EE*</code>，<code>E → i</code>。先独立写 I₀、GOTO(I₀,E)、GOTO(I₀,i)。</p>
+<p>初态先从拓广项目获得 #，再由 <code>E → ·EE+</code> 中的第二个 E 得到 i。于是初态的 <code>E → ·i</code> 带 {i,#}。沿 E 边移到 I₁ 后，<code>E → E·E+</code> 和 <code>E → E·E*</code> 分别给新项目传 + 和 *，闭包递推再加 i。</p>
+<details><summary>展开核对 10 个状态和整张表</summary>
+<p>以下状态按 E、i、+、* 的顺序发现并编号。项目左边是含点的产生式，右边花括号内是展望符。图中的所有边都可以从表中 s 项和 E 列读出。</p>
+<pre tabindex="0"><code>I0   E′ → ·E    , {#}
+     E → ·EE+  , {i, #}
+     E → ·EE*  , {i, #}
+     E → ·i    , {i, #}
+
+I1   E′ → E·    , {#}
+     E → ·EE+  , {i, +, *}
+     E → E·E+  , {i, #}
+     E → ·EE*  , {i, +, *}
+     E → E·E*  , {i, #}
+     E → ·i    , {i, +, *}
+
+I2   E → i·    , {i, #}
+
+I3   E → ·EE+  , {i, +, *}
+     E → E·E+  , {i, +, *}
+     E → EE·+  , {i, #}
+     E → ·EE*  , {i, +, *}
+     E → E·E*  , {i, +, *}
+     E → EE·*  , {i, #}
+     E → ·i    , {i, +, *}
+
+I4   E → i·    , {i, +, *}
+
+I5   E → ·EE+  , {i, +, *}
+     E → E·E+  , {i, +, *}
+     E → EE·+  , {i, +, *}
+     E → ·EE*  , {i, +, *}
+     E → E·E*  , {i, +, *}
+     E → EE·*  , {i, +, *}
+     E → ·i    , {i, +, *}
+
+I6   E → EE+·  , {i, #}
+
+I7   E → EE*·  , {i, #}
+
+I8   E → EE+·  , {i, +, *}
+
+I9   E → EE*·  , {i, +, *}
+</code></pre>
+<div class="sheet" role="region" aria-label="后缀文法的规范 LR(1) 表" tabindex="0"><table><thead><tr><th scope="col">状态</th><th scope="col">i</th><th scope="col">+</th><th scope="col">*</th><th scope="col">#</th><th scope="col">E</th></tr></thead><tbody><tr><td>0</td><td>s2</td><td>—</td><td>—</td><td>—</td><td>1</td></tr><tr><td>1</td><td>s4</td><td>—</td><td>—</td><td>acc</td><td>3</td></tr><tr><td>2</td><td>r3</td><td>—</td><td>—</td><td>r3</td><td>—</td></tr><tr><td>3</td><td>s4</td><td>s6</td><td>s7</td><td>—</td><td>5</td></tr><tr><td>4</td><td>r3</td><td>r3</td><td>r3</td><td>—</td><td>—</td></tr><tr><td>5</td><td>s4</td><td>s8</td><td>s9</td><td>—</td><td>5</td></tr><tr><td>6</td><td>r1</td><td>—</td><td>—</td><td>r1</td><td>—</td></tr><tr><td>7</td><td>r2</td><td>—</td><td>—</td><td>r2</td><td>—</td></tr><tr><td>8</td><td>r1</td><td>r1</td><td>r1</td><td>—</td><td>—</td></tr><tr><td>9</td><td>r2</td><td>r2</td><td>r2</td><td>—</td><td>—</td></tr></tbody></table></div>
+<p>用 <code>ii*i+#</code> 检查一遍。动作依次是 <code>s2 r3 s4 r3 s7 r2 s4 r3 s6 r1 acc</code>。I₂ 和 I₄ 都有 <code>E → i·</code>，展望符却不同。画规范 LR(1) 自动机时必须分开保留。</p>
+</details>
+<h2 id="check">冲突会不会消失</h2>
+<p>假设有普通完成项目 <code>A → x·</code>，同时有一条读 c 的移进边。LR(0) 在 c 列冲突。若 c 不在 FOLLOW(A) 中，SLR 不会因这对项目冲突。若 c 在 FOLLOW(A) 中，就要具体看规范 LR(1) 对应状态中该完成项目的展望符。</p>
+<details><summary>自测 · [A → α·BCD, #] 中 C → c | ε，D → d | ε，给 B 传什么？</summary>
+<p>{c,d,#}。C 可空才会看到 d，C 和 D 都可空才会看到 #。若 D 只能推出 d，就只剩 {c,d}。ε 本身不会进入展望符。</p>
+</details>
+            </div>
+        </article>
+        <nav class="article-pagination" aria-label="相邻章节">
+            <a href="chapter-5.html">← 第 5 讲</a>
+            <a href="index.html">系列目录</a>
+            <a href="chapter-7.html">第 7 讲 →</a>
+        </nav>
+    </main>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="从一道带 ε 边的网安卷真题出发，走完接受路径、子集构造、最小化和反求正规式，再把方向反过来。">
+    <title>编译原理 · 第 2 讲 自动机与正规表达式 | 曲星宇</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <a class="site-name" href="https://whu-xingyuqu.github.io/">Xingyu Qu</a>
+        <nav aria-label="笔记导航">
+            <a href="https://whu-xingyuqu.github.io/notes/index.html">课程笔记</a>
+            <a href="index.html">本课程</a>
+            <a href="https://whu-xingyuqu.github.io/#service">返回主页</a>
+        </nav>
+    </header>
+    <main class="article-shell">
+        <article class="note-article" id="top">
+            <header class="article-header">
+                <p class="eyebrow">编译原理 · 期末复习</p>
+                <h1>自动机与正规表达式</h1>
+                <p class="article-summary">从一道带 ε 边的网安卷真题出发，走完接受路径、子集构造、最小化和反求正规式，再把方向反过来。</p>
+                <div class="article-meta"><span>第 2 讲</span><span>2026 秋季</span><span>武汉大学期末速成攻略</span></div>
+            </header>
+            <div class="article-body text-note-body">
+<nav class="chapter-outline" aria-label="本讲目录"><h2>本讲内容</h2><ol><li><a href="#start">先写一条真的能走通的路</a></li><li><a href="#subset">子集构造时，每一格都补闭包</a></li><li><a href="#min">为什么四个状态全是终态还能分组</a></li><li><a href="#regex">看回路写正规式，看不出就消状态</a></li><li><a href="#reverse">从语言反推状态</a></li></ol></nav>
+<h2 id="start">先写一条真的能走通的路</h2>
+<p>2023–24 学年网安第二学期第一题，25 分。把原图抄成边表，初态为 0，终态为 1、4、5。表里的数字是状态号，空白写作 ∅。</p>
+<div class="sheet" role="region" aria-label="原 NFA 的转移表" tabindex="0"><table><thead><tr><th scope="col">状态</th><th scope="col">ε</th><th scope="col">读 0</th><th scope="col">读 1</th></tr></thead><tbody><tr><td>→ 0</td><td>1, 2</td><td>∅</td><td>3</td></tr><tr><td>★ 1</td><td>∅</td><td>1</td><td>4</td></tr><tr><td>2</td><td>1, 5</td><td>2</td><td>∅</td></tr><tr><td>3</td><td>4</td><td>∅</td><td>∅</td></tr><tr><td>★ 4</td><td>∅</td><td>0, 2</td><td>∅</td></tr><tr><td>★ 5</td><td>∅</td><td>∅</td><td>4</td></tr></tbody></table></div>
+<p>题目问“写出接受 010010 的一个过程”，给出一条路就够。先从 0 空走到 1，再让 1 读第一个 0。每走 ε 边，输入指针停在原位。</p>
+<pre tabindex="0"><code>0 ─ε→ 1 ─0→ 1 ─1→ 4 ─0→ 2 ─0→ 2 ─ε→ 5 ─1→ 4 ─0→ 0 ─ε→ 1</code></pre>
+<p>划去 ε 后读到的正好是 010010，最后的 1 是终态。要证明 NFA 拒绝一个串，则需要排除所有路径，可以直接用状态集合走到输入末尾。</p>
+<h2 id="subset">子集构造时，每一格都补闭包</h2>
+<p><strong>起点取闭包，读一个符号，结果再取闭包。</strong> 闭包包含集合自身。新集合第一次出现就编号开一行，所有行都填完再停。</p>
+<div class="formula-block">Dtrans(U, a) = ε-closure(move(U, a))</div>
+<p>从 0 顺 ε 能到 1、2，2 又能到 5，所以 A 包含 5。读 0 先得到 {1,2}，再补上 5。读 1 能到 3、4，3 空走也到 4。一个集合只要包含任一原终态就标为终态。</p>
+<div class="sheet" role="region" aria-label="子集构造结果" tabindex="0"><table><thead><tr><th scope="col">状态</th><th scope="col">NFA 状态集合</th><th scope="col">0</th><th scope="col">1</th></tr></thead><tbody><tr><td>→ ★ A</td><td>{0,1,2,5}</td><td>B</td><td>C</td></tr><tr><td>★ B</td><td>{1,2,5}</td><td>B</td><td>D</td></tr><tr><td>★ C</td><td>{3,4}</td><td>A</td><td>∅</td></tr><tr><td>★ D</td><td>{4}</td><td>A</td><td>∅</td></tr></tbody></table></div>
+<p>题干约定四个状态，空转移直接留空。若要求写完整 DFA，增加非终态 X 表示空集，两个输入都回 X，并把表中 ∅ 指向 X。</p>
+<h2 id="min">为什么四个状态全是终态还能分组</h2>
+<p>先删不可达状态。补上 X 后，初分是 {A,B,C,D} 和 {X}。按每个输入所到的<strong>组号</strong>比较。A、B 的两个目标都在终态组，C、D 读 1 却到 X，所以拆成 P={A,B} 和 Q={C,D}。重新比较，P 内两行都到 (P,Q)，Q 内两行都到 (P,X)，划分稳定。</p>
+<figure><svg viewBox="0 0 520 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="初态 P 和 Q 都接受。P 读 0 回到 P，读 1 到 Q。Q 读 0 回 P，读 1 到陷阱 X。X 对两个输入自环。">
+<defs><marker id="end" markerUnits="userSpaceOnUse" orient="auto" markerWidth="10" markerHeight="10" refX="9" refY="5"><path d="M0 0 L10 5 L0 10 Z" fill="#31587f"/></marker></defs>
+<g fill="#e6f2ff" stroke="#2f6fb3" stroke-width="2"><circle cx="90" cy="105" r="32"/><circle cx="90" cy="105" r="26"/><circle cx="255" cy="105" r="32"/><circle cx="255" cy="105" r="26"/><circle cx="430" cy="105" r="32" stroke="#7f93a8" fill="#edf1f6"/></g>
+<g fill="none" stroke="#31587f" stroke-width="2.1" marker-end="url(#end)"><path d="M10 105H57"/><path d="M73 77C30 12 149 12 107 77"/><path d="M118 88Q173 45 227 88"/><path d="M227 122Q173 165 118 122"/><path d="M287 105H397"/><path d="M413 77C370 12 490 12 447 77"/></g>
+<g fill="#193858" font-family="Arial,sans-serif" font-size="22" text-anchor="middle"><text x="90" y="113">P</text><text x="255" y="113">Q</text><text x="430" y="113">X</text><text x="90" y="22">0</text><text x="173" y="57">1</text><text x="173" y="167">0</text><text x="342" y="94">1</text><text x="430" y="22">0, 1</text></g></svg><figcaption>原题省略空转移时可省去 X。补全后有三个状态，双圈表示终态。</figcaption></figure>
+<p>判断划分是否够细也可以找区分串。给 P 和 Q 各喂一个 1，只有 P 出发还能接受。给任一终态和 X 喂 ε，立刻能区分。</p>
+<h2 id="regex">看回路写正规式，看不出就消状态</h2>
+<p>从 P 出发，每次第一次回到 P，恰好读了 <code>0</code> 或 <code>10</code>。反复走这样的回路，最后可以停在 P，也可以读一个 1 停在 Q。于是得到</p>
+<div class="formula-block">(0 | 10)* (ε | 1)</div>
+<p>自然语言就是<strong>所有不含连续两个 1 的二进制串，包括空串</strong>。拿 ε、1、101、11 试一下。漏了最后的可选 1，会把 1 和 101 一起漏掉。</p>
+<p>遇到多条交叉回路，就增设唯一新初态和新终态，用 ε 接入原初态、从各原终态接出。平行边取并，消掉中间状态 k 时更新所有仍保留的 i、j。</p>
+<div class="formula-block">Rᵢⱼ ← Rᵢⱼ | Rᵢₖ (Rₖₖ)* Rₖⱼ</div>
+<p>没有边写 ∅，没有自环时 ∅* = ε。本题删掉不能到终态的 X，再消 Q，P 的自环从 0 变成 <code>0|10</code>，P 到新终态从 ε 变成 <code>ε|1</code>。再消 P 就是上式。</p>
+<h2 id="reverse">从语言反推状态</h2>
+<p>2023–24 学年网安第三学期第一题考“末尾连续 1 的个数为偶数”，0 个也算。只需记住尾部的奇偶性。读 1 翻转，读 0 清零。初态偶也是唯一终态。所有串按最后一个 0 分成两类，有最后一个 0，或全串没有 0。</p>
+<div class="formula-block">((0 | 1)* 0 | ε) (11)*</div>
+<p>若要求五元组，就写 M = ({偶, 奇}, {0,1}, δ, 偶, {偶})，再把 δ 的四个转移列出来。两个状态可达，且 ε 能区分它们，故已经最小。</p>
+<p><strong>题目指定用构造算法</strong>时要留过程。以 2022–23 网安第二题的“a 开头、b 结尾”为例，先写 <code>a(a|b)*b</code>。按 Thompson 构造，单字符画一条边，连接用 ε 串起，并集加 ε 分叉与汇合，星号再加空走和回跳。最后按本讲的闭包表确定化、最小化。</p>
+<p><strong>题目还要正规文法</strong>时，每个状态取一个非终结符，边 <code>P ─1→ Q</code> 写成 <code>P → 1Q</code>，每个终态再加 ε。上图略去 X 后就是 <code>P → 0P | 1Q | ε</code> 和 <code>Q → 0P | ε</code>，开始符号 P。</p>
+<details><summary>自测 · 要求“含 101”，已经匹配到 1，又读到 1，回初态吗？</summary>
+<p>保留“已匹配 1”。当前串 11 的最长后缀中，仍是目标前缀的部分为 1。若回初态就会漏掉 1101。</p>
+<div class="sheet" role="region" aria-label="匹配 101 的 DFA" tabindex="0"><table><thead><tr><th scope="col">已匹配部分</th><th scope="col">读 0</th><th scope="col">读 1</th></tr></thead><tbody><tr><td>ε</td><td>ε</td><td>1</td></tr><tr><td>1</td><td>10</td><td>1</td></tr><tr><td>10</td><td>ε</td><td>101</td></tr><tr><td>101</td><td>101</td><td>101</td></tr></tbody></table></div>
+<p>若题干换为“以 101 结尾”，最后一行改成读 0 到 10、读 1 到 1。用 1010 能立刻区分这两题。</p>
+</details>
+            </div>
+        </article>
+        <nav class="article-pagination" aria-label="相邻章节">
+            <a href="chapter-1.html">← 第 1 讲</a>
+            <a href="index.html">系列目录</a>
+            <a href="chapter-3.html">第 3 讲 →</a>
+        </nav>
+    </main>
+</body>
+</html>

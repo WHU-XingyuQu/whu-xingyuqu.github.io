@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="把字符串、二进制小数和中缀转后缀放在一起看。先定义一个结点要保存什么，再决定属性怎么传、动作放在哪。">
+    <title>编译原理 · 第 7 讲 属性文法与语法制导翻译 | 曲星宇</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <a class="site-name" href="https://whu-xingyuqu.github.io/">Xingyu Qu</a>
+        <nav aria-label="笔记导航">
+            <a href="https://whu-xingyuqu.github.io/notes/index.html">课程笔记</a>
+            <a href="index.html">本课程</a>
+            <a href="https://whu-xingyuqu.github.io/#service">返回主页</a>
+        </nav>
+    </header>
+    <main class="article-shell">
+        <article class="note-article" id="top">
+            <header class="article-header">
+                <p class="eyebrow">编译原理 · 期末复习</p>
+                <h1>属性文法与语法制导翻译</h1>
+                <p class="article-summary">把字符串、二进制小数和中缀转后缀放在一起看。先定义一个结点要保存什么，再决定属性怎么传、动作放在哪。</p>
+                <div class="article-meta"><span>第 7 讲</span><span>2026 秋季</span><span>武汉大学期末速成攻略</span></div>
+            </header>
+            <div class="article-body text-note-body">
+<nav class="chapter-outline" aria-label="本讲目录"><h2>本讲内容</h2><ol><li><a href="#start">把三种要求拆开</a></li><li><a href="#str">综合属性先从叶子算</a></li><li><a href="#binary">为什么二进制小数要多一个 len</a></li><li><a href="#post">两种文法的加号放在哪里</a></li><li><a href="#inherit">直接求值时，左边算到哪就传到哪</a></li></ol></nav>
+<h2 id="start">把三种要求拆开</h2>
+<p>读题先看动词。要求设计 SDD，就按“产生式、语义规则”逐行写。要求写 SDT，就把动作嵌在产生式右部，明确执行时机。要求画附注语法树，就为这个具体输入画出分析树，把算出来的属性值标到对应结点。</p>
+<div class="sheet" role="region" aria-label="属性的区别" tabindex="0"><table><thead><tr><th scope="col">问题</th><th scope="col">如何动笔</th></tr></thead><tbody><tr><td>是综合还是继承</td><td>在 A → BC 中，给左部 A 定义的属性是综合属性，给右部 B 或 C 定义的是继承属性</td></tr><tr><td>是 S 属性还是 L 属性</td><td>只含综合属性就是 S 属性，也一定是 L 属性。出现继承属性再逐个查依赖</td></tr><tr><td>L 属性怎么查</td><td>计算某孩子的继承属性时，可以依赖父结点的继承属性和左兄弟的属性。若用该孩子自身属性，还须保证不形成环</td></tr><tr><td>依赖图怎么画</td><td>每个具体属性实例单独画点，从被使用的量指向计算结果。无环时按拓扑序求值</td></tr></tbody></table></div>
+<p>例如 <code>C.inh = A.inh − B.val</code> 符合从左到右的求值顺序。若改成 <code>B.inh = C.val</code> 就依赖了右兄弟，违反 L 属性要求。</p>
+<h2 id="str">综合属性先从叶子算</h2>
+<p>2025–26 学年网安第二学期第五题沿用 <a href="chapter-5.html#priority">SLR 的文法</a>。输入 <code>(i₁+i₂*n₁)*n₂</code>，两个变量为 You 和 Ok，次数为 3 和 2。为每个 S 写下它代表的那段字符串，先算内层的重复。</p>
+<pre tabindex="0"><code>S  "YouOkOkOkYouOkOkOk"
+├─ S  "YouOkOkOk"
+│  ├─ (
+│  ├─ S  "YouOkOkOk"
+│  │  ├─ S  "You"    → i₁ "You"
+│  │  ├─ +
+│  │  └─ S  "OkOkOk"
+│  │     ├─ S  "Ok"  → i₂ "Ok"
+│  │     ├─ *
+│  │     └─ n₁ 3
+│  └─ )
+├─ *
+└─ n₂ 2</code></pre>
+<p>括号结点只透传内部 S.str。画具体语法分析树时要保留左右括号两个叶子，计算字符串时不把括号拼进去。</p>
+<h2 id="binary">为什么二进制小数要多一个 len</h2>
+<p>2025–26 学年弘毅第五题使用 <code>S → L.L | L</code>，<code>L → LL | B</code>，<code>B → 0 | 1</code>。先比较 <code>1.1</code> 和 <code>1.01</code>。小数部分当整数读都等于 1，但小数值分别是 1/2 和 1/4。只记录 val 就区分不了这两个串。</p>
+<div class="sheet" role="region" aria-label="二进制数的语义规则" tabindex="0"><table><thead><tr><th scope="col">产生式</th><th scope="col">val 的规则</th><th scope="col">len 的规则</th></tr></thead><tbody><tr><td>S′ → S</td><td>S′.val = S.val</td><td>S′.len = S.len</td></tr><tr><td>S → L₁.L₂</td><td>S.val = L₁.val + L₂.val / 2^(L₂.len)</td><td>S.len = L₁.len + L₂.len</td></tr><tr><td>S → L</td><td>S.val = L.val</td><td>S.len = L.len</td></tr><tr><td>L → L₁L₂</td><td>L.val = L₁.val × 2^(L₂.len) + L₂.val</td><td>L.len = L₁.len + L₂.len</td></tr><tr><td>L → B</td><td>L.val = B.val</td><td>L.len = B.len</td></tr><tr><td>B → 0</td><td>B.val = 0</td><td>B.len = 1</td></tr><tr><td>B → 1</td><td>B.val = 1</td><td>B.len = 1</td></tr></tbody></table></div>
+<p>这里 len 统一数二进制数字位，不计小数点。<code>101.101</code> 两边都按 <code>1 → 10 → 101</code> 组合，对应的 (val,len) 依次为 (1,1)、(2,2)、(5,3)。根的值是 <strong>5 + 5/8 = 5.625</strong>。最容易丢的两笔是拼接时的 <code>+ L₂.val</code> 和 <code>B → 1</code> 时的长度 1。</p>
+<h2 id="post">两种文法的加号放在哪里</h2>
+<p>2023–24 学年网安第二学期第五题让两种文法都输出后缀式。以下将标识符都记作 id，<code>||</code> 表示序列拼接。先看适合 LR 归约的左递归写法。</p>
+<pre tabindex="0"><code>E → E₁ + T       E.post = E₁.post || T.post || '+'
+E → T            E.post = T.post
+T → T₁ * F       T.post = T₁.post || F.post || '*'
+T → F            T.post = F.post
+F → ( E )        F.post = E.post
+F → id           F.post = id.lexeme</code></pre>
+<p>再看适合预测分析的文法。E′ 只负责第一个 T <strong>之后</strong>的部分。每读完一个新的 T，就能把加号接在它后面，再处理下一段 E′。乘法同理。</p>
+<pre tabindex="0"><code>E  → T E′        E.post  = T.post || E′.post
+E′ → + T E′₁     E′.post = T.post || '+' || E′₁.post
+E′ → ε           E′.post = ""
+T  → F T′        T.post  = F.post || T′.post
+T′ → * F T′₁     T′.post = F.post || '*' || T′₁.post
+T′ → ε           T′.post = ""
+F  → ( E )       F.post  = E.post
+F  → id          F.post  = id.lexeme</code></pre>
+<p>两份规则都能用综合属性表示。文法适合哪种分析方法，与某个属性沿哪个方向传递，是两个问题。若题目改为边分析边打印，尾部一行可写成 <code>E′ → + T { print('+') } E′₁</code>，在处理剩余 E′₁ 之前输出。</p>
+<details><summary>自测 · 换成 10−3−2，怎样发现操作符放错了？</summary>
+<p>左结合的结果为 <code>10 3 − 2 −</code>，值为 5。把减号放在整个尾串之后会生成 <code>10 3 2 − −</code>，值为 9。只有一个加号和一个乘号的例子测不出同级结合顺序，换成连续减法就看得出来。</p>
+</details>
+<h2 id="inherit">直接求值时，左边算到哪就传到哪</h2>
+<p>沿用减法例子，令 R 记录还没处理的尾部。R.inh 携带当前累计值，R.syn 把最终值送回去。下列 SDT 中大括号的位置就是计算时机。</p>
+<pre tabindex="0"><code>E → T { R.inh = T.val } R { E.val = R.syn }
+R → - T { R₁.inh = R.inh - T.val } R₁ { R.syn = R₁.syn }
+R → ε { R.syn = R.inh }
+T → num { T.val = num.lexval }</code></pre>
+<p>输入 <code>10−3−2</code>，传下去的是 10、7、5。最深处遇到 ε，执行 <code>R.syn = R.inh</code>，逐层传回的都是 5。若写附注树，每一个 R 都有一对属性值，依次为 (10,5)、(7,5)、(5,5)。</p>
+            </div>
+        </article>
+        <nav class="article-pagination" aria-label="相邻章节">
+            <a href="chapter-6.html">← 第 6 讲</a>
+            <a href="index.html">系列目录</a>
+            <a href="chapter-8.html">第 8 讲 →</a>
+        </nav>
+    </main>
+</body>
+</html>

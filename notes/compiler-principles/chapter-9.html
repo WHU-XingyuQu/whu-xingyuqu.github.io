@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="从弘毅卷的数组越界和循环优化入手。用一张 DAG 追踪变量改写前后的值，找出真正能省掉的计算。">
+    <title>编译原理 · 第 9 讲 运行时存储、DAG 与循环优化 | 曲星宇</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <a class="site-name" href="https://whu-xingyuqu.github.io/">Xingyu Qu</a>
+        <nav aria-label="笔记导航">
+            <a href="https://whu-xingyuqu.github.io/notes/index.html">课程笔记</a>
+            <a href="index.html">本课程</a>
+            <a href="https://whu-xingyuqu.github.io/#service">返回主页</a>
+        </nav>
+    </header>
+    <main class="article-shell">
+        <article class="note-article" id="top">
+            <header class="article-header">
+                <p class="eyebrow">编译原理 · 期末复习</p>
+                <h1>运行时存储、DAG 与循环优化</h1>
+                <p class="article-summary">从弘毅卷的数组越界和循环优化入手。用一张 DAG 追踪变量改写前后的值，找出真正能省掉的计算。</p>
+                <div class="article-meta"><span>第 9 讲</span><span>2026 秋季</span><span>武汉大学期末速成攻略</span></div>
+            </header>
+            <div class="article-body text-note-body">
+<nav class="chapter-outline" aria-label="本讲目录"><h2>本讲内容</h2><ol><li><a href="#array">数组越界怎么解释到地址</a></li><li><a href="#stack">活动记录和两条链</a></li><li><a href="#dag">一句赋值改变了哪个结点</a></li><li><a href="#loop">弘毅第七题，每轮为什么加 13</a></li><li><a href="#extend">还有时间再看基本块和全局分析</a></li></ol></nav>
+<h2 id="array">数组越界怎么解释到地址</h2>
+<p>2025–26 学年第一学期弘毅第六题。局部变量 a 初值为 1，数组 <code>int arr[3]</code>，程序用两个 <code>i &lt;= 3</code> 的循环，先执行 <code>arr[i] = i</code>，再比较 <code>arr[i] == a</code>。题设运行结果在 i=3 时找到了 a。</p>
+<p>先写确定的事实。合法下标为 0、1、2。设 arr 的首地址为 B，按 int 占 4 字节的示例布局，有下表。</p>
+<div class="sheet" role="region" aria-label="地址示意" tabindex="0"><table><thead><tr><th scope="col">地址</th><th scope="col">可能放的对象</th><th scope="col">第一轮写入</th></tr></thead><tbody><tr><td>B</td><td>arr[0]</td><td>0</td></tr><tr><td>B+4</td><td>arr[1]</td><td>1</td></tr><tr><td>B+8</td><td>arr[2]</td><td>2</td></tr><tr><td>B+12</td><td>假设恰好放了 a</td><td>越界写入 3，可能改掉 a</td></tr></tbody></table></div>
+<p>这就能解释题设中的一次现象。若在这个布局中 a 变成了 3，原本该在 i=1 发生的相等就消失了。<strong>两个循环都要改为 i &lt; 3</strong>。写和读 <code>arr[3]</code> 都越界，C 语言中属于未定义行为，不能保证每次都有该结果。</p>
+<p>“a 先声明，为什么地址更大？”声明顺序不保证栈内存顺序。即使一个实现的栈向低地址增长，数组元素仍按下标递增排列。画分析图时把题设和假设分别标明。</p>
+<h2 id="stack">活动记录和两条链</h2>
+<p>静态存储区通常保存全局或静态对象。一次过程调用用到的参数、局部变量、返回地址和保存信息等可以放在这次调用的活动记录中，常见做法是用栈管理。堆常用来存放动态分配的对象。局部指针 p 本身可以在栈里，p 指向的对象可以在堆里。</p>
+<pre tabindex="0"><code>词法嵌套              实际调用
+A                    A → B → D → C
+├─ B
+│  └─ D
+└─ C</code></pre>
+<p>假设采用静态作用域和带两条链的活动记录。看 C 当前这一次调用，<strong>动态链</strong>指向调用者 D 的活动记录，<strong>静态链</strong>指向词法外层 A 对应的活动记录。C 访问 A 的局部量时沿静态链找。做题时先把两张图分开画。</p>
+<h2 id="dag">一句赋值改变了哪个结点</h2>
+<p>对应课程第 7 章的基本块优化。这是一道自拟短题，假设只有 d、e 在块出口仍有用，变量都是互不别名的普通标量。</p>
+<pre tabindex="0"><code>a = b + c
+d = b + c
+b = a * 2
+e = b + c</code></pre>
+<p>把刚进入基本块时的 b 记作 b₀。创建运算结点前，先看算符和操作数对应的结点是否都相同。若相同，直接给旧结点多挂一个名字。变量重新赋值时，把它的当前名字移到新结点，旧结点已被使用的边仍保留。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 248" role="img" aria-label="e 的加法结点使用新 b 和 c，b 由 d 乘 2 得到，a 和 d 共用入口 b0 加 c。同一 c 连接两个加法结点。">
+<defs><marker id="dep" markerUnits="userSpaceOnUse" orient="auto" markerWidth="10" markerHeight="10" refX="9" refY="5"><path d="M0 0 L10 5 L0 10 Z" fill="#54779e"/></marker></defs>
+<g stroke="#54779e" fill="none" stroke-width="2" marker-end="url(#dep)"><path d="M240 44L181 81"/><path d="M267 48L344 196"/><path d="M151 108L108 141"/><path d="M182 108L234 143"/><path d="M77 169L48 201"/><path d="M113 164L333 211"/></g>
+<g fill="#e6f2ff" stroke="#31679e" stroke-width="1.8"><circle cx="258" cy="30" r="20"/><circle cx="165" cy="94" r="20"/><circle cx="92" cy="157" r="20"/></g>
+<g stroke="#91abc5" stroke-width="1.5" fill="#fff"><circle cx="250" cy="157" r="20"/><circle cx="36" cy="218" r="21"/><circle cx="355" cy="218" r="21"/></g>
+<g font-size="23" fill="#1d4f82" font-family="Georgia,serif" text-anchor="middle"><text x="258" y="37">+</text><text x="165" y="101">×</text><text x="92" y="164">+</text><text x="250" y="165">2</text><text x="36" y="225">b₀</text><text x="355" y="225">c</text></g>
+<g font-family="Georgia,serif" font-size="22" fill="#172033"><text x="292" y="36">e</text><text x="198" y="99">b</text><text x="22" y="158">a, d</text></g></svg><figcaption>两次加法共用叶子 c。上层加法使用新 b，下层加法使用入口值 b₀。</figcaption></figure>
+<p>图上三个运算结点都要保留。第一个加法有两个名字，取出口仍要用的 d 作代表，即可省去 a 的复制。按依赖关系从底向上重写。</p>
+<pre tabindex="0"><code>d = b + c
+b = d * 2
+e = b + c</code></pre>
+<p>若 a 在出口也活跃，补上 <code>a = d</code>。即使 b 在出口不活跃，算 e 时仍依赖乘法结果。删无用代码时，从活跃输出和有副作用的操作出发，保留它们依赖的计算。</p>
+<details><summary>课件练习 · 第 7 章第 28 页，三组公共子表达式在哪里？</summary>
+<p>将课件中的九条赋值排成三行便于对照，仍按编号先后执行。</p>
+<pre tabindex="0"><code>t1 = 3*A       t2 = 2*C       t3 = t1+t2
+t4 = t3+5      t5 = 2*C       t6 = 3*A
+t7 = t6+t5     t8 = t7-1      t9 = t4-t8</code></pre>
+<p>当 A 和 C 没有改变时，t1 与 t6、t2 与 t5、t3 与 t7 各共用一个结点。若只有 t9 在出口活跃，删除 t5、t6、t7 的重复计算，t8 改用 t3。进一步化为常数 6 还依赖运算语义，遇到浮点舍入或溢出问题要单独判断。</p>
+</details>
+<h2 id="loop">弘毅第七题，每轮为什么加 13</h2>
+<p>原题 i、j、k 从 0 开始，每轮分别加 1、2、1。循环内计算 <code>x=a*b</code>、<code>t1=3*i</code>、<code>t2=5*j</code>、<code>t3=t1+t2</code>，再写 <code>arr[k]=x+t3</code>。先把前几轮列出来。</p>
+<div class="sheet" role="region" aria-label="归纳变量取值" tabindex="0"><table><thead><tr><th scope="col">轮首 i</th><th scope="col">j</th><th scope="col">k</th><th scope="col">t1</th><th scope="col">t2</th><th scope="col">t3</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>1</td><td>2</td><td>1</td><td>3</td><td>10</td><td>13</td></tr><tr><td>2</td><td>4</td><td>2</td><td>6</td><td>20</td><td>26</td></tr></tbody></table></div>
+<p>可见 k=i、j=2i，每轮 t3 增加 <code>3×1 + 5×2 = 13</code>。这三个等式在初值成立，按步长更新后仍成立。先把 a*b 移到循环外，再用 i 访问数组，最后用加法递推 t3。还可以把 x 一起并入递推的值 v。</p>
+<pre tabindex="0"><code>i = 0
+if i &gt;= N goto exit
+x = a * b
+v = x
+loop:
+    arr[i] = v
+    i = i + 1
+    if i &gt;= N goto exit
+    v = v + 13
+    goto loop
+exit:</code></pre>
+<p>这里假定普通整数运算在所需范围内无溢出，a、b、N 不受循环内存储影响，j、k 及临时变量在出口不活跃。入口判断保留零次循环的行为。若出口还要用到 j、k，可按 <code>j=2*i</code>、<code>k=i</code> 恢复。</p>
+<h2 id="extend">还有时间再看基本块和全局分析</h2>
+<p>先标入口语句，包括第一条、所有跳转目标和跳转后存在的下一条。每个入口到下个入口之前构成基本块。画控制流图时，条件跳转既有目标边也有顺序边，无条件跳转只连目的地。</p>
+<ol>
+<li>到达定值从前往后算，IN 取前驱 OUT 的并，OUT = GEN ∪ (IN − KILL)。</li>
+<li>活跃变量从后往前算，OUT 取后继 IN 的并，IN = USE ∪ (OUT − DEF)。USE 指块内先使用后定义或没有定义的变量。</li>
+</ol>
+<p>两类都要结合边界条件迭代到稳定。本节和静态链属于课件补充，五套样本里直接考到的是数组越界和循环优化。</p>
+            </div>
+        </article>
+        <nav class="article-pagination" aria-label="相邻章节">
+            <a href="chapter-8.html">← 第 8 讲</a>
+            <a href="index.html">系列目录</a>
+            <a href="chapter-10.html">第 10 讲 →</a>
+        </nav>
+    </main>
+</body>
+</html>

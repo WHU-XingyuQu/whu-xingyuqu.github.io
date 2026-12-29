@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="同一个 i+a*n，怎样用两条最左推导证明二义性？再把消二义性、消左递归和提左公因子分开练。">
+    <title>编译原理 · 第 3 讲 推导、二义性与文法改写 | 曲星宇</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <a class="site-name" href="https://whu-xingyuqu.github.io/">Xingyu Qu</a>
+        <nav aria-label="笔记导航">
+            <a href="https://whu-xingyuqu.github.io/notes/index.html">课程笔记</a>
+            <a href="index.html">本课程</a>
+            <a href="https://whu-xingyuqu.github.io/#service">返回主页</a>
+        </nav>
+    </header>
+    <main class="article-shell">
+        <article class="note-article" id="top">
+            <header class="article-header">
+                <p class="eyebrow">编译原理 · 期末复习</p>
+                <h1>推导、二义性与文法改写</h1>
+                <p class="article-summary">同一个 i+a*n，怎样用两条最左推导证明二义性？再把消二义性、消左递归和提左公因子分开练。</p>
+                <div class="article-meta"><span>第 3 讲</span><span>2026 秋季</span><span>武汉大学期末速成攻略</span></div>
+            </header>
+            <div class="article-body text-note-body">
+<nav class="chapter-outline" aria-label="本讲目录"><h2>本讲内容</h2><ol><li><a href="#ambiguity">先选一串能有两种解释的输入</a></li><li><a href="#right">规范推导和规范归约</a></li><li><a href="#layers">用文法层次确定优先级和结合性</a></li><li><a href="#rewrite">哪些改写是为预测分析服务的</a></li><li><a href="#design">从语言反推产生式</a></li></ol></nav>
+<h2 id="ambiguity">先选一串能有两种解释的输入</h2>
+<p>接着看 2025–26 学年网安第二学期第二题，<code>S → S+S | S*n | (S) | i | a</code>。要证明二义性，挑最短的能让两个运算争夺同一个操作数的串。这里选 <code>i+a*n</code>。</p>
+<pre tabindex="0"><code>S ⇒ S+S ⇒ i+S ⇒ i+S*n ⇒ i+a*n
+S ⇒ S*n ⇒ S+S*n ⇒ i+S*n ⇒ i+a*n</code></pre>
+<p>两行每一步都只展开最左边的非终结符。第一行根部先分成一次拼接，第二行根部先分成一次重复。下图底部的括号只用于说明分组，树的叶子里没有新增括号。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 224" role="img" aria-label="两棵语法分析树，左树先重复 a，右树先拼接 i 和 a。两树叶子从左到右相同。">
+<path d="M280 4V218" stroke="#dbe4ee"/>
+<g stroke="#6586a5" stroke-width="1.8" fill="none">
+<path d="M126 32L46 68 M126 32V68 M126 32L203 68 M46 92V122 M203 92L155 122 M203 92V122 M203 92L249 122 M155 146V170"/>
+<path d="M430 32L360 68 M430 32V68 M430 32L507 68 M360 92L311 122 M360 92V122 M360 92L405 122 M311 146V170 M405 146V170"/>
+</g><g font-family="Georgia,serif" font-size="24" text-anchor="middle">
+<g fill="#28598b"><text x="126" y="26">S</text><text x="46" y="87">S</text><text x="203" y="87">S</text><text x="155" y="141">S</text>
+<text x="430" y="26">S</text><text x="360" y="87">S</text><text x="311" y="141">S</text><text x="405" y="141">S</text></g>
+<g fill="#162942"><text x="126" y="87">+</text><text x="46" y="141">i</text><text x="203" y="144">*</text><text x="249" y="141">n</text><text x="155" y="190">a</text>
+<text x="430" y="90">*</text><text x="507" y="87">n</text><text x="360" y="141">+</text><text x="311" y="190">i</text><text x="405" y="190">a</text></g>
+<g font-size="18" fill="#1d4f82"><text x="138" y="217">i + (a * n)</text><text x="424" y="217">(i + a) * n</text></g></g></svg><figcaption>两棵树的叶子从左到右都是 i + a * n，根结点选用的产生式不同。</figcaption></figure>
+<p>写一条最左推导和一条最右推导，即使步骤不同，也可能对应同一棵树。证明二义性时要给出两棵不同的树，或两条不同的最左推导，或两条不同的最右推导。</p>
+<h2 id="right">规范推导和规范归约</h2>
+<p>规范推导就是最右推导。LR 分析中的归约按它的逆序进行。2023–24 学年网安第三学期第二题给后缀文法 <code>E → EE+ | EE* | i</code>，求 <code>ii*i+</code> 的规范推导。</p>
+<pre tabindex="0"><code>E ⇒ EE+ ⇒ Ei+ ⇒ EE*i+ ⇒ Ei*i+ ⇒ ii*i+</code></pre>
+<p>第二步先把右边的 E 换成 i。倒着读，第一步归约的是最左边的 i。判断推导顺序看“这一步替换哪个非终结符”，判断结合性看“哪个运算先组成子树”。</p>
+<h2 id="layers">用文法层次确定优先级和结合性</h2>
+<p>回到字符串题。要求 <code>*n</code> 比 <code>+</code> 优先，两者都左结合。让 S 负责拼接，L 负责重复，括号内部允许重新出现完整的 S。</p>
+<pre tabindex="0"><code>G₂
+S → S + L | L
+L → L * n | ( S ) | i | a</code></pre>
+<p>为什么 <code>S → S+L</code> 管得住左结合？右边的 L 不能直接长出一个裸的加法，<code>i+a+i</code> 只能分成 <code>(i+a)+i</code>。同理，<code>i+a*n</code> 中右边 L 能直接生成 <code>a*n</code>，而左边整个和若要重复，必须显式写出括号。<code>n</code> 是题目指定的整数，不能擅自放宽成任意 L。</p>
+<p>把 G₂ 的树按运算结点后序遍历。对 <code>i+(a+i)*n*n</code>，先得到 <code>a i +</code>，每重复一次追加 <code>n *</code>，最后与最前面的 i 拼接。</p>
+<div class="formula-block">i a i + n * n * +</div>
+<h2 id="rewrite">哪些改写是为预测分析服务的</h2>
+<p><strong>直接左递归</strong>形如 <code>A → Aα | β</code>。把非递归部分 β 放在前面，再用新符号重复 α。存在多条递归分支时，分别去掉开头的 A，剩余的每段后面都接同一个尾部符号。</p>
+<pre tabindex="0"><code>A → βR
+R → αR | ε</code></pre>
+<p>例如考前最后又回头看的算术文法，两层分别套一次公式。F 没有左递归，原样保留。</p>
+<pre tabindex="0"><code>E → E+T | T          E → T E′
+                     E′ → + T E′ | ε
+T → T*F | F          T → F T′
+                     T′ → * F T′ | ε
+F → id               F → id</code></pre>
+<p><strong>间接左递归</strong>要看能否经过若干步回到 <code>A ⇒⁺ Aα</code>。例如 <code>A → Ba | c</code>，<code>B → Ab | d</code>。将 A 代入 B 得 <code>B → Bab | cb | d</code>，再按直接左递归处理。</p>
+<p><strong>提左公因子</strong>处理的是同一左部下共同的开头。例如弘毅第二题 <code>S → L.L | L</code> 可写成 <code>S → LA</code>，<code>A → .L | ε</code>。这里的点是输入的小数点。</p>
+<p><strong>什么时候动原文法？</strong> 预测分析前检查左递归与公共前缀，最终以 SELECT 集是否相交为准。做 LR 项目集时用题目指定的文法拓广，左递归允许保留。消二义性还要另外落实优先级和结合性。</p>
+<details><summary>自测 · 弘毅第三题要 LL 两段拼接左结合，L → LL | B 怎么改？</summary>
+<p>写成 <code>L → LB | B</code>，其中 <code>B → 0 | 1</code>。右侧每次只接一位，101 只能按 (10)1 组合。若是第二题让你直接消左递归，就写 <code>L → BR</code>，<code>R → LR | ε</code>。两问的要求不同。</p>
+</details>
+<h2 id="design">从语言反推产生式</h2>
+<p>2022–23 学年网安第一题要求生成先 n 个 a、再 m 个 b，且 n ≥ m ≥ 1。先用 T 从两端成对地长，再由 S 在左边补任意多个 a。</p>
+<pre tabindex="0"><code>S → aS | T
+T → aTb | ab</code></pre>
+<p>底座 <code>ab</code> 保证 m 至少为 1。任意合法串都可以先补 n−m 个 a，再配出 m 对。检查边界用 <code>ab</code>、<code>aab</code>、<code>aabb</code>，再确认 ε、<code>a</code>、<code>abb</code> 都生成不了。</p>
+            </div>
+        </article>
+        <nav class="article-pagination" aria-label="相邻章节">
+            <a href="chapter-2.html">← 第 2 讲</a>
+            <a href="index.html">系列目录</a>
+            <a href="chapter-4.html">第 4 讲 →</a>
+        </nav>
+    </main>
+</body>
+</html>

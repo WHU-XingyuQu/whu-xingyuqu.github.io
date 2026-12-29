@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="从可空串算到 SELECT 集，完整走一次分析栈。遇到冲突时，把两条产生式写进同一个格子。">
+    <title>编译原理 · 第 4 讲 LL(1) 预测分析 | 曲星宇</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <a class="site-name" href="https://whu-xingyuqu.github.io/">Xingyu Qu</a>
+        <nav aria-label="笔记导航">
+            <a href="https://whu-xingyuqu.github.io/notes/index.html">课程笔记</a>
+            <a href="index.html">本课程</a>
+            <a href="https://whu-xingyuqu.github.io/#service">返回主页</a>
+        </nav>
+    </header>
+    <main class="article-shell">
+        <article class="note-article" id="top">
+            <header class="article-header">
+                <p class="eyebrow">编译原理 · 期末复习</p>
+                <h1>LL(1) 预测分析</h1>
+                <p class="article-summary">从可空串算到 SELECT 集，完整走一次分析栈。遇到冲突时，把两条产生式写进同一个格子。</p>
+                <div class="article-meta"><span>第 4 讲</span><span>2026 秋季</span><span>武汉大学期末速成攻略</span></div>
+            </header>
+            <div class="article-body text-note-body">
+<nav class="chapter-outline" aria-label="本讲目录"><h2>本讲内容</h2><ol><li><a href="#sets">FIRST、FOLLOW 和 SELECT 各看哪里</a></li><li><a href="#walk">自拟短题，五行走完分析栈</a></li><li><a href="#conflict">网安卷如何证明消完左递归仍有冲突</a></li><li><a href="#branch">表有冲突，为什么还要求分析一个串</a></li></ol></nav>
+<h2 id="sets">FIRST、FOLLOW 和 SELECT 各看哪里</h2>
+<p>FIRST 看这段串能以什么开头。FOLLOW 看某个非终结符在所有产生式中出现的位置后面能跟什么。SELECT 看预测分析时，读到什么符号可以选这条产生式。</p>
+<ol>
+<li>算 FIRST(X₁…Xₖ)，从左到右加入每一项 FIRST 中去掉 ε 的部分。遇到不可空的就停，全部可空才加入 ε。</li>
+<li>将结束符 # 加入开始符号的 FOLLOW。对每个 <code>A → αBβ</code>，把 FIRST(β) 去掉 ε 后加入 FOLLOW(B)。只有 β 整体可空，才把 FOLLOW(A) 也加入。反复扫描到集合稳定。</li>
+<li>对 <code>A → α</code>，先取 FIRST(α) 去掉 ε。若 α 可空，再并入 FOLLOW(A)，得到这条产生式的 SELECT。按 A 行、SELECT 里的每一列填表。</li>
+</ol>
+<blockquote><p>在 <code>S → ABc</code> 中，就算 B 可空，A 后面也还有一个 c。算的是 FIRST(Bc)，不能因此给 FOLLOW(A) 加 #。FOLLOW 中永远没有 ε。</p></blockquote>
+<h2 id="walk">自拟短题，五行走完分析栈</h2>
+<pre tabindex="0"><code>S → ABc
+A → a | ε
+B → b | ε</code></pre>
+<p>FIRST(S) = {a,b,c}。FOLLOW(S) = {#}，FOLLOW(A) = {b,c}，FOLLOW(B) = {c}。把 ε 产生式直接写入相应的 FOLLOW 列。</p>
+<div class="sheet" role="region" aria-label="预测分析表" tabindex="0"><table><thead><tr><th scope="col">栈顶</th><th scope="col">a</th><th scope="col">b</th><th scope="col">c</th><th scope="col">#</th></tr></thead><tbody><tr><td>S</td><td>S → ABc</td><td>S → ABc</td><td>S → ABc</td><td>—</td></tr><tr><td>A</td><td>A → a</td><td>A → ε</td><td>A → ε</td><td>—</td></tr><tr><td>B</td><td>—</td><td>B → b</td><td>B → ε</td><td>—</td></tr></tbody></table></div>
+<p>输入 <code>c#</code>。这里约定左边是栈顶。若画成右边是栈顶，展开产生式时将右部逆序入栈，保证最左符号先被处理。</p>
+<div class="sheet" role="region" aria-label="c 的完整分析过程" tabindex="0"><table><thead><tr><th scope="col">分析栈</th><th scope="col">余留输入</th><th scope="col">本步动作</th></tr></thead><tbody><tr><td>S#</td><td>c#</td><td>查 M[S,c]，选 S → ABc</td></tr><tr><td>ABc#</td><td>c#</td><td>查 M[A,c]，选 A → ε</td></tr><tr><td>Bc#</td><td>c#</td><td>查 M[B,c]，选 B → ε</td></tr><tr><td>c#</td><td>c#</td><td>匹配 c，输入前进一格</td></tr><tr><td>#</td><td>#</td><td>接受</td></tr></tbody></table></div>
+<p>连续两次选择 ε 时，只弹栈顶，输入保持原位。空格表示出错。栈顶是终结符时直接比较，不能再拿它当表的行名。</p>
+<h2 id="conflict">网安卷如何证明消完左递归仍有冲突</h2>
+<p>2025–26 学年网安第二学期第三题先问 G₁。原式 <code>S → S+S | S*n | (S) | i | a</code> 中，S 的开头可为左括号、i、a，后面可接加号、星号、右括号和结束符。</p>
+<div class="formula-block">FIRST(S) = { (, i, a }　　FOLLOW(S) = { +, *, ), # }</div>
+<p>接下来<strong>直接从 G₁ 消左递归</strong>，把尾部记作 R，即原题 G₃ 的新非终结符。</p>
+<pre tabindex="0"><code>S → (S)R | iR | aR
+R → +SR | *nR | ε</code></pre>
+<p>在 <code>R → +SR</code> 中，S 后面跟着可空的 R，故 FOLLOW(S) 包含 +、*。三个 S 的候选式都以 R 结尾，所以 FOLLOW(R) 又继承 FOLLOW(S)。最终两者都是 {+, *, ), #}。</p>
+<div class="sheet" role="region" aria-label="G3 的 LL 分析表" tabindex="0"><table><thead><tr><th scope="col">栈顶</th><th scope="col">(</th><th scope="col">i</th><th scope="col">a</th><th scope="col">+</th><th scope="col">*</th><th scope="col">)</th><th scope="col">#</th><th scope="col">n</th></tr></thead><tbody><tr><td>S</td><td>(S)R</td><td>iR</td><td>aR</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr><tr><td>R</td><td>—</td><td>—</td><td>—</td><td><strong>+SR 和 ε</strong></td><td><strong>*nR 和 ε</strong></td><td>ε</td><td>ε</td><td>—</td></tr></tbody></table></div>
+<p>表内省略相同左部。<code>M[R,+]</code> 同时含 <code>R → +SR</code> 和 <code>R → ε</code>，<code>M[R,*]</code> 同理。因此 G₃ 不是 LL(1) 文法。若题目只问判断，举一个冲突格并解释来源就够。若要求构表，两格都应保留。</p>
+<details><summary>再试一道 · 网安 2023–24 第二学期第二题，后缀文法消左递归后还要提什么？</summary>
+<p>原式 <code>E → EE+ | EE* | id</code> 有两个递归分支。去掉最左的 E 后保留 E+ 和 E*，得到 <code>E → id R</code> 和 <code>R → E+R | E*R | ε</code>。R 的前两项都有公共前缀 E，再提取它。</p>
+<pre tabindex="0"><code>E → id R
+R → E Q | ε
+Q → + R | * R</code></pre>
+<p>此时 FOLLOW(R) = {+, *, #}，<code>R → EQ</code> 只填 id 列，<code>R → ε</code> 填 +、*、# 三列。Q 的两个候选也能靠第一个符号区分。与刚才的字符串题对照着做，最后都要用表来检验。</p>
+</details>
+<h2 id="branch">表有冲突，为什么还要求分析一个串</h2>
+<p>2023–24 学年网安第三学期第三题换成了下列文法。用 R 代替原题 E′，方便区分。</p>
+<pre tabindex="0"><code>E → * E R | ( E ) R | i R
+R → ( E ) R | ε</code></pre>
+<p>在 <code>E → * E R</code> 中，R 可以左括号开头，故左括号进入 FOLLOW(E)，再传给 FOLLOW(R)。所以 <code>M[R,(]</code> 有两个候选。题目要求的是串 <code>i(*i)</code> 的<strong>一个正确过程</strong>。</p>
+<details><summary>先想一下，匹配掉第一个 i 时该选什么？</summary>
+<p>现在栈里只有 <code>R#</code>，输入剩 <code>(*i)#</code>，选 ε 会过早清空栈。选择 <code>R → (E)R</code> 可以继续。下面保留每一次展开和匹配。</p>
+<pre tabindex="0"><code>栈          输入       动作
+E#          i(*i)#     E → iR
+iR#         i(*i)#     匹配 i
+R#          (*i)#      R → (E)R
+(E)R#       (*i)#      匹配 (
+E)R#        *i)#       E → *ER
+*ER)R#      *i)#       匹配 *
+ER)R#       i)#        E → iR
+iRR)R#      i)#        匹配 i
+RR)R#       )#         R → ε
+R)R#        )#         R → ε
+)R#         )#         匹配 )
+R#          #          R → ε
+#           #          接受</code></pre>
+<p>找到这一条成功路径，说明这个串能由该文法生成。表里的冲突仍然存在。</p>
+</details>
+            </div>
+        </article>
+        <nav class="article-pagination" aria-label="相邻章节">
+            <a href="chapter-3.html">← 第 3 讲</a>
+            <a href="index.html">系列目录</a>
+            <a href="chapter-5.html">第 5 讲 →</a>
+        </nav>
+    </main>
+</body>
+</html>

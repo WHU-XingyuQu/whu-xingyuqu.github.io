@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="先在纸上写，再展开答案。按题型混排十五道短题，最后十分钟只看自己刚才写错的那一步。">
+    <title>编译原理 · 第 10 讲 考前两小时自测 | 曲星宇</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <a class="site-name" href="https://whu-xingyuqu.github.io/">Xingyu Qu</a>
+        <nav aria-label="笔记导航">
+            <a href="https://whu-xingyuqu.github.io/notes/index.html">课程笔记</a>
+            <a href="index.html">本课程</a>
+            <a href="https://whu-xingyuqu.github.io/#service">返回主页</a>
+        </nav>
+    </header>
+    <main class="article-shell">
+        <article class="note-article" id="top">
+            <header class="article-header">
+                <p class="eyebrow">编译原理 · 期末复习</p>
+                <h1>考前两小时自测</h1>
+                <p class="article-summary">先在纸上写，再展开答案。按题型混排十五道短题，最后十分钟只看自己刚才写错的那一步。</p>
+                <div class="article-meta"><span>第 10 讲</span><span>2026 秋季</span><span>武汉大学期末速成攻略</span></div>
+            </header>
+            <div class="article-body text-note-body">
+<nav class="chapter-outline" aria-label="本讲目录"><h2>本讲内容</h2><ol><li><a href="#schedule">先把答案折起来</a></li><li><a href="#fa">第一组 · 自动机</a></li><li><a href="#cfg">第二组 · 文法与 LL</a></li><li><a href="#lr">第三组 · LR</a></li><li><a href="#translate">第四组 · 属性与控制流</a></li><li><a href="#opt">第五组 · 存储与优化</a></li><li><a href="#last">最后十分钟，按答题纸检查</a></li></ol></nav>
+<h2 id="schedule">先把答案折起来</h2>
+<p>这组题是根据我的错题改写的自测。已经做过一轮真题时，可以留出两小时按下面的顺序复查。若只剩十分钟，直接跳到<a href="#last">最后一遍检查</a>。</p>
+<div class="sheet" role="region" aria-label="冲刺顺序" tabindex="0"><table><thead><tr><th scope="col">用时</th><th scope="col">任务</th><th scope="col">动笔要求</th></tr></thead><tbody><tr><td>15 分钟</td><td>自动机</td><td>画图、写出正规式，再用一个反例试错</td></tr><tr><td>25 分钟</td><td>文法与 LL</td><td>两份改写，算一次可空串的后继</td></tr><tr><td>30 分钟</td><td>LR</td><td>走完整个串，重新算一次展望符</td></tr><tr><td>25 分钟</td><td>属性与回填</td><td>列一条属性传递链，给跳转编号</td></tr><tr><td>15 分钟</td><td>运行时与优化</td><td>画调用关系，算两轮归纳变量</td></tr><tr><td>10 分钟</td><td>回看错题</td><td>不看答案，重写刚才卡住的一步</td></tr></tbody></table></div>
+<h2 id="fa">第一组 · 自动机</h2>
+<details><summary>01　要求“含 101”。已经匹配 1 又读到 1，转到哪里？接受态还要连边吗？</summary>
+<p>仍保留 1。接受态对 0 和 1 自环。拿 1101 和 1010 试一下，两个都应接受。若要求以 101 结尾，1010 就应拒绝。<a href="chapter-2.html#reverse">回看构造</a></p>
+</details>
+<details><summary>02　所有非空子集都标成了终态，能直接合成一个状态吗？</summary>
+<p>先看是否有缺边。若缺边代表拒绝，补一个非终态陷阱再分组。若所有可达状态都是终态且转移完整，才可以直接并为一个。<a href="chapter-2.html#min">回看分组</a></p>
+</details>
+<details><summary>03　一个终态 P 读 0 回 P，读 1 到另一个终态 Q。Q 只能读 0 回 P。初态 P，写正规式。</summary>
+<p><code>(0|10)*(ε|1)</code>。末尾需要允许停在 Q。若要写右线性文法，两个终态都要加 ε 产生式。<a href="chapter-2.html#regex">回看回路</a></p>
+</details>
+<h2 id="cfg">第二组 · 文法与 LL</h2>
+<details><summary>04　S → S+S | S*n | (S) | i | a。要求消二义性和要求直接消左递归，分别交什么？</summary>
+<p>若重复优先且两者都左结合，消二义性用第一组。直接消左递归用第二组，仍会有预测分析冲突。</p>
+<pre tabindex="0"><code>S → S+L | L              S → (S)R | iR | aR
+L → L*n | (S) | i | a    R → +SR | *nR | ε</code></pre>
+<p><a href="chapter-3.html#ambiguity">回看两棵树</a></p>
+</details>
+<details><summary>05　S → ABc，A → a | ε，B → b | ε。A → ε 填哪几列？输入 c 时谁先动？</summary>
+<p>填 b 和 c。A 后面的 Bc 不可空。先将 S 展开为 ABc，再让 A 和 B 分别推 ε，这时才匹配 c。<a href="chapter-4.html#walk">回看分析栈</a></p>
+</details>
+<details><summary>06　两条不同的推导就能证明二义性吗？规范归约从哪里开始？</summary>
+<p>给同一句子两条不同的最左推导，或两条不同的最右推导，或两棵不同的语法树。规范归约按最右推导的逆序，每步归约当前句柄。<a href="chapter-3.html#right">回看例子</a></p>
+</details>
+<h2 id="lr">第三组 · LR</h2>
+<details><summary>07　I 中同时有 E′ → E· 和 E → E·+T，这两个项目冲突吗？</summary>
+<p>没有。前者在 # 列 acc，后者在 + 列移进。冲突要落到同一个 ACTION 格。<a href="chapter-5.html#table">回看填表</a></p>
+</details>
+<details><summary>08　用 E → E+T | T、T → id 分析 id+id。第二个 id 归约成 T 后，下一步也按 E → T 归约吗？</summary>
+<p>此时符号栈是 <code># E + T</code>，下一步按 <code>E → E+T</code> 归约。按第五讲编号，第二个 id 归约查 GOTO[4,T] = 5，余留 #，查 ACTION[5,#] = r1。再查 GOTO[0,E] 才到接受状态。<a href="chapter-5.html#trace">回看八行过程</a></p>
+</details>
+<details><summary>09　[A → α·BCD, +] 中，C → c | ε，D → d | ε。闭包给 B 传什么？沿 B 移点后原项目带什么？</summary>
+<p>闭包取 FIRST(CD+) = {c,d,+}。移点得到 <code>[A → αB·CD, +]</code>。两处的展望符来源不同。<a href="chapter-6.html#binary">回看弘毅初态</a></p>
+</details>
+<details><summary>10　后缀文法 E → EE+ | EE* | i，规范 LR(1) 初态中 E → ·i 带哪些展望符？</summary>
+<p>{i,#}。# 来自拓广项目，i 来自紧跟的第二个 E。若一上来就把 +、* 也加上，检查是否误用了 FOLLOW(E)。<a href="chapter-6.html#full">回看十个状态</a></p>
+</details>
+<h2 id="translate">第四组 · 属性与控制流</h2>
+<details><summary>11　10−3−2 的后缀式是什么？用继承属性求值时，最深处遇到 ε 怎么办？</summary>
+<p><code>10 3 − 2 −</code>。累计值 10 → 7 → 5，ε 分支把当前继承值交给综合属性，再把 5 逐层送回。<a href="chapter-7.html#inherit">回看语义动作</a></p>
+</details>
+<details><summary>12　A or (B and not C) 从 100 开始，每个条件先真跳再假跳。填哪两行？最后两条链是什么？</summary>
+<p>101 填 102，102 填 104。真链 {100,105}，假链 {103,104}。若写成其他结果，先单独交换 C 的两条链。<a href="chapter-8.html#boolean">回看六行跳转</a></p>
+</details>
+<details><summary>13　nextinstr = 108，先归约 M → ε 再归约 N → ε，各写什么？之后的 nextinstr 是多少？</summary>
+<p>M.instr = 108。N.nextlist = makelist(108)，生成一条 goto ? 后，nextinstr = 109。若这条 goto 用来跳过 else，后面还有 k 加一，就应先去执行 k 的更新。<a href="chapter-8.html#twelve">回看十二行四元式</a></p>
+</details>
+<h2 id="opt">第五组 · 存储与优化</h2>
+<details><summary>14　A 内定义 B、C，B 内定义 D。调用 A → B → D → C，C 的静态链与动态链各指向谁？</summary>
+<p>静态链指向词法外层 A 的对应活动记录，动态链指向实际调用者 D 的活动记录。先画嵌套树，再画调用路径。<a href="chapter-9.html#stack">回看两条链</a></p>
+</details>
+<details><summary>15　i、j、k 从 0 起步，每轮分别增加 1、2、1。3i+5j 如何递推？什么条件下能删掉 j、k？</summary>
+<p>初值 0，步长 13。用 2i、i 替代 j、k，确认其余用途已处理，循环出口不再需要原变量，或在出口恢复它们。再检查循环一次都不执行的情形。<a href="chapter-9.html#loop">回看弘毅第七题</a></p>
+</details>
+<h2 id="last">最后十分钟，按答题纸检查</h2>
+<ul>
+<li><strong>文法名</strong>　当前小问写的是原文法、消二义文法、消左递归文法，还是拓广文法？</li>
+<li><strong>结束符</strong>　NFA 输入读完还可走 ε。FOLLOW 可含 #。LR 只剩 # 还能归约。</li>
+<li><strong>状态号</strong>　写 s 看箭头，写 r 看产生式，查 GOTO 看弹栈后露出的状态。</li>
+<li><strong>运算顺序</strong>　后缀式用连续减法检查。求属性时，父结点的等号左边别抄成另一个非终结符。</li>
+<li><strong>跳转去向</strong>　then 执行完会不会误入 else？continue 会不会漏掉条件判断？break 真能离开循环吗？</li>
+<li><strong>优化前提</strong>　两次表达式之间操作数变过吗？出口要保留的名字还有值吗？</li>
+</ul>
+<p>如果考场上突然忘了完整步骤，先留下能确定的部分。自动机写一条接受路径，预测分析写一个冲突格，LR 先填确定的边，回填先标条件入口和出口。等后面的小问做完，再回来补。</p>
+            </div>
+        </article>
+        <nav class="article-pagination" aria-label="相邻章节">
+            <a href="chapter-9.html">← 第 9 讲</a>
+            <a href="index.html">系列目录</a>
+            <a href="#top">回到顶部 ↑</a>
+        </nav>
+    </main>
+</body>
+</html>

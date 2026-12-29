@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="把项目、边、表格和分析栈连起来。用两个 id 看清归约后的 GOTO，再处理网安卷的优先级冲突。">
+    <title>编译原理 · 第 5 讲 LR(0) 自动机与 SLR 分析表 | 曲星宇</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <a class="site-name" href="https://whu-xingyuqu.github.io/">Xingyu Qu</a>
+        <nav aria-label="笔记导航">
+            <a href="https://whu-xingyuqu.github.io/notes/index.html">课程笔记</a>
+            <a href="index.html">本课程</a>
+            <a href="https://whu-xingyuqu.github.io/#service">返回主页</a>
+        </nav>
+    </header>
+    <main class="article-shell">
+        <article class="note-article" id="top">
+            <header class="article-header">
+                <p class="eyebrow">编译原理 · 期末复习</p>
+                <h1>LR(0) 自动机与 SLR 分析表</h1>
+                <p class="article-summary">把项目、边、表格和分析栈连起来。用两个 id 看清归约后的 GOTO，再处理网安卷的优先级冲突。</p>
+                <div class="article-meta"><span>第 5 讲</span><span>2026 秋季</span><span>武汉大学期末速成攻略</span></div>
+            </header>
+            <div class="article-body text-note-body">
+<nav class="chapter-outline" aria-label="本讲目录"><h2>本讲内容</h2><ol><li><a href="#items">拿一份最短的文法从头做</a></li><li><a href="#table">从边到表，先移进后归约</a></li><li><a href="#trace">第二个 id 不要省略</a></li><li><a href="#viable">走自动机和跑分析表怎么区分</a></li><li><a href="#priority">真题中的冲突要具体到列</a></li></ol></nav>
+<h2 id="items">拿一份最短的文法从头做</h2>
+<p>先用一题自拟例子固定记号。第 0 条是新增的拓广产生式，r1、r2、r3 中的数字对应下面的编号。</p>
+<pre tabindex="0"><code>(0) E′ → E
+(1) E  → E + T
+(2) E  → T
+(3) T  → id</code></pre>
+<p>在产生式右部放一个点，左边是已经识别的部分，右边是还期待的部分。初态从 <code>E′ → ·E</code> 开始。点后是非终结符，就把它的所有产生式从最左点位置加入，重复到不再增加项目，这就是求闭包。</p>
+<pre tabindex="0"><code>I₀   E′ → ·E        I₁   E′ → E·       I₂   E → T·
+     E  → ·E+T           E  → E·+T
+     E  → ·T
+     T  → ·id
+
+I₃   T  → id·       I₄   E  → E+·T     I₅   E → E+T·
+                         T  → ·id</code></pre>
+<p>求 GOTO(I, X) 时，把 I 中<strong>所有点后紧跟 X 的项目</strong>一起移点，再求闭包。与已有项目集完全相同就连回去。例子只有六条边。</p>
+<pre tabindex="0"><code>I₀ ─E→ I₁      I₀ ─T→ I₂      I₀ ─id→ I₃
+I₁ ─+→ I₄      I₄ ─T→ I₅      I₄ ─id→ I₃</code></pre>
+<p>题图若只印核心项目，问某状态包含的全部项目时，像 I₄ 里的 <code>T → ·id</code> 就要自己添。项目集族构造完成的条件是所有可达状态对所有能移点的符号都处理过，出现自环或回边很正常。</p>
+<h2 id="table">从边到表，先移进后归约</h2>
+<ol>
+<li>终结符边 <code>Iᵢ ─a→ Iⱼ</code> 写在 ACTION[i,a]，填 sj。非终结符边 <code>Iᵢ ─A→ Iⱼ</code> 写在 GOTO[i,A]，只填 j。</li>
+<li>若有普通完成项目 <code>A → α·</code>，SLR 在 FOLLOW(A) 的列填对应的 r。这里 FOLLOW(E) = FOLLOW(T) = {+, #}。</li>
+<li>拓广完成项目 <code>E′ → E·</code> 只在 # 列填 acc。其余没有动作的格子留空，查到时才报错。</li>
+</ol>
+<div class="sheet" role="region" aria-label="SLR 分析表" tabindex="0"><table><thead><tr><th scope="col">状态</th><th scope="col">id</th><th scope="col">+</th><th scope="col">#</th><th scope="col">E</th><th scope="col">T</th></tr></thead><tbody><tr><td>0</td><td>s3</td><td>—</td><td>—</td><td>1</td><td>2</td></tr><tr><td>1</td><td>—</td><td>s4</td><td>acc</td><td>—</td><td>—</td></tr><tr><td>2</td><td>—</td><td>r2</td><td>r2</td><td>—</td><td>—</td></tr><tr><td>3</td><td>—</td><td>r3</td><td>r3</td><td>—</td><td>—</td></tr><tr><td>4</td><td>s3</td><td>—</td><td>—</td><td>—</td><td>5</td></tr><tr><td>5</td><td>—</td><td>r1</td><td>r1</td><td>—</td><td>—</td></tr></tbody></table></div>
+<h2 id="trace">第二个 id 不要省略</h2>
+<p>查 ACTION 用栈顶状态和未读的第一个终结符。移进才读掉输入。归约 <code>A → β</code> 时，弹掉 |β| 对“符号、状态”，拿<strong>弹完以后</strong>露出的状态查 GOTO，再压入 A 和新状态。若右部是 ε，弹零对。</p>
+<div class="sheet" role="region" aria-label="id 加 id 的完整分析过程" tabindex="0"><table><thead><tr><th scope="col">分析栈，右端为顶</th><th scope="col">余留输入</th><th scope="col">动作</th><th scope="col">归约后查表</th></tr></thead><tbody><tr><td># 0</td><td>id+id#</td><td>s3</td><td>—</td></tr><tr><td># 0 id 3</td><td>+id#</td><td>r3</td><td>GOTO[0,T] = 2</td></tr><tr><td># 0 T 2</td><td>+id#</td><td>r2</td><td>GOTO[0,E] = 1</td></tr><tr><td># 0 E 1</td><td>+id#</td><td>s4</td><td>—</td></tr><tr><td># 0 E 1 + 4</td><td>id#</td><td>s3</td><td>—</td></tr><tr><td># 0 E 1 + 4 id 3</td><td>#</td><td>r3</td><td><strong>GOTO[4,T] = 5</strong></td></tr><tr><td># 0 E 1 + 4 T 5</td><td>#</td><td>r1</td><td>GOTO[0,E] = 1</td></tr><tr><td># 0 E 1</td><td>#</td><td>acc</td><td>—</td></tr></tbody></table></div>
+<p>第一次弹掉 id 3，下面是 0。第二次弹掉同一对，下面是 4，因此接下来把整个 E+T 归约。<strong>只剩 # 仍可连续归约</strong>。能否接受，继续看 ACTION 的 # 列。</p>
+<details><summary>自测 · 如果输入改成 id+#，出错的第一格在哪里？</summary>
+<p>移进加号以后栈为 <code># 0 E 1 + 4</code>，余留 #。ACTION[4,#] 为空，缺少加号右边的操作数。答出出错状态、向前看符号和表项，比只写“不接受”清楚。</p>
+</details>
+<h2 id="viable">走自动机和跑分析表怎么区分</h2>
+<p>问“给定符号串是否为活前缀”，从 I₀ 沿<strong>题目给的文法符号</strong>走，全部走通即可。到达的状态就是该活前缀对应的有效项目集。活前缀是规范句型中没有越过句柄右端的前缀。</p>
+<p>问“输入句子能否被接受”，要跑移进和归约。例如原始 <code>id+id</code> 在图上从 I₀ 读完 id 就不能直接走 +，但上表已证明它可被接受。若栈中符号是 <code>E+id</code>，可走到 I₃，完成项目提示句柄候选为 id。还要核对当前向前看符号才知道实际动作。</p>
+<h2 id="priority">真题中的冲突要具体到列</h2>
+<p>2025–26 学年网安第二学期第四题，回到 <a href="chapter-3.html#ambiguity">G₁</a>，原题产生式依次是 S+S、S*n、(S)、i、a。I₈ 包含下列三个项目。</p>
+<pre tabindex="0"><code>S → S+S·
+S → S·+S
+S → S·*n</code></pre>
+<p>完成项目要求在 {+, *, ), #} 归约 r1。另两个项目分别要在 +、* 移进。只有同一格有两个不同动作才构成冲突。加号同级且左结合，所以 + 列选 r1。星号优先，所以 * 列选 s6。右括号和 # 列直接 r1。若有两条不同归约落在同一格，叫归约/归约冲突。</p>
+<details><summary>展开核对原题完整表和符号栈 S + ( S * n</summary>
+<div class="sheet" role="region" aria-label="按题设优先级消解冲突后的分析表" tabindex="0"><table><thead><tr><th scope="col">状态</th><th scope="col">n</th><th scope="col">i</th><th scope="col">a</th><th scope="col">+</th><th scope="col">*</th><th scope="col">(</th><th scope="col">)</th><th scope="col">#</th><th scope="col">S</th></tr></thead><tbody><tr><td>0</td><td>—</td><td>s3</td><td>s4</td><td>—</td><td>—</td><td>s2</td><td>—</td><td>—</td><td>1</td></tr><tr><td>1</td><td>—</td><td>—</td><td>—</td><td>s5</td><td>s6</td><td>—</td><td>—</td><td>acc</td><td>—</td></tr><tr><td>2</td><td>—</td><td>s3</td><td>s4</td><td>—</td><td>—</td><td>s2</td><td>—</td><td>—</td><td>7</td></tr><tr><td>3</td><td>—</td><td>—</td><td>—</td><td>r4</td><td>r4</td><td>—</td><td>r4</td><td>r4</td><td>—</td></tr><tr><td>4</td><td>—</td><td>—</td><td>—</td><td>r5</td><td>r5</td><td>—</td><td>r5</td><td>r5</td><td>—</td></tr><tr><td>5</td><td>—</td><td>s3</td><td>s4</td><td>—</td><td>—</td><td>s2</td><td>—</td><td>—</td><td>8</td></tr><tr><td>6</td><td>s9</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr><tr><td>7</td><td>—</td><td>—</td><td>—</td><td>s5</td><td>s6</td><td>—</td><td>s10</td><td>—</td><td>—</td></tr><tr><td>8</td><td>—</td><td>—</td><td>—</td><td><strong>r1</strong></td><td><strong>s6</strong></td><td>—</td><td>r1</td><td>r1</td><td>—</td></tr><tr><td>9</td><td>—</td><td>—</td><td>—</td><td>r2</td><td>r2</td><td>—</td><td>r2</td><td>r2</td><td>—</td></tr><tr><td>10</td><td>—</td><td>—</td><td>—</td><td>r3</td><td>r3</td><td>—</td><td>r3</td><td>r3</td><td>—</td></tr></tbody></table></div>
+<p>顺着符号走 <code>0 → 1 → 5 → 2 → 7 → 6 → 9</code>。I₉ 只有 <code>S → S*n·</code>，没有移进动作。看见合法后继时归约，否则报错。按额外规则选定动作后可以分析表达式，原文法自身仍有二义性。</p>
+</details>
+<details><summary>原题追问 · m 个 i 用加号相隔，接着是 *n*，到第二个星号时已经归约了几次？</summary>
+<p>先固定计数时刻。取 m ≥ 2，输入形如 <code>i+i+…+i*n*…</code>。<strong>刚移进 n，第二个星号第一次成为向前看符号</strong>时，m 个 i 都已归约为 S。前 m−1 项完成了 m−2 次加法归约，最后一次加法还在等右边的重复运算。合计 2m−2 次。</p>
+<p>在 I₉ 看到第二个星号后，还会先执行一次 <code>S → S*n</code> 的归约，所以<strong>准备移进第二个星号</strong>时合计 2m−1 次。用 m=3 试，两个时刻分别是 4 次、5 次。写清楚自己数到哪一行，就不会把读头前进和归约混在一起。</p>
+</details>
+<blockquote><p>写 s 的下标看箭头终点，写 r 的下标看产生式编号。查 GOTO 的行号看归约弹栈后露出的状态。</p></blockquote>
+            </div>
+        </article>
+        <nav class="article-pagination" aria-label="相邻章节">
+            <a href="chapter-4.html">← 第 4 讲</a>
+            <a href="index.html">系列目录</a>
+            <a href="chapter-6.html">第 6 讲 →</a>
+        </nav>
+    </main>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="武大编译原理期末速成攻略。按五套 A 卷梳理题型，从画自动机、填分析表到写回填操作，每一类题都从答题纸上的第一步讲起。">
+    <title>编译原理 · 武大期末速成攻略 | 课程笔记</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <a class="site-name" href="https://whu-xingyuqu.github.io/">Xingyu Qu</a>
+        <nav aria-label="笔记导航">
+            <a href="https://whu-xingyuqu.github.io/notes/index.html">课程笔记</a>
+            <a aria-current="page" href="index.html">本课程</a>
+            <a href="https://whu-xingyuqu.github.io/#service">返回主页</a>
+        </nav>
+    </header>
+    <main class="notes-shell">
+        <section class="series-intro">
+            <p class="eyebrow">武汉大学计算机学院课程笔记</p>
+            <h1>编译原理</h1>
+            <p>武大编译原理期末速成攻略。按五套 A 卷梳理题型，从画自动机、填分析表到写回填操作，每一类题都从答题纸上的第一步讲起。</p>
+            <div class="series-meta">
+                <span>10 篇笔记</span><span>2026 秋季</span>
+                <a href="chapter-1.html#papers">五套卷的分值分布</a>
+                <a href="chapter-10.html">考前两小时自测 →</a>
+            </div>
+        </section>
+        <section class="note-grid" aria-label="本课程笔记">
+            <article class="note-card">
+                <div class="note-card-meta"><span>第 1 讲</span><span>2026 秋季</span></div>
+                <h2><a href="chapter-1.html">五套试卷，先做哪几题</a></h2>
+                <p>按大题拆开五套 A 卷，找出能一起练的几问，再安排第一轮动笔和第二轮自测。</p>
+                <a class="read-link" href="chapter-1.html">阅读笔记 <span aria-hidden="true">→</span></a>
+            </article>
+            <article class="note-card">
+                <div class="note-card-meta"><span>第 2 讲</span><span>2026 秋季</span></div>
+                <h2><a href="chapter-2.html">自动机与正规表达式</a></h2>
+                <p>从一道带 ε 边的网安卷真题出发，走完接受路径、子集构造、最小化和反求正规式，再把方向反过来。</p>
+                <a class="read-link" href="chapter-2.html">阅读笔记 <span aria-hidden="true">→</span></a>
+            </article>
+            <article class="note-card">
+                <div class="note-card-meta"><span>第 3 讲</span><span>2026 秋季</span></div>
+                <h2><a href="chapter-3.html">推导、二义性与文法改写</a></h2>
+                <p>同一个 i+a*n，怎样用两条最左推导证明二义性？再把消二义性、消左递归和提左公因子分开练。</p>
+                <a class="read-link" href="chapter-3.html">阅读笔记 <span aria-hidden="true">→</span></a>
+            </article>
+            <article class="note-card">
+                <div class="note-card-meta"><span>第 4 讲</span><span>2026 秋季</span></div>
+                <h2><a href="chapter-4.html">LL(1) 预测分析</a></h2>
+                <p>从可空串算到 SELECT 集，完整走一次分析栈。遇到冲突时，把两条产生式写进同一个格子。</p>
+                <a class="read-link" href="chapter-4.html">阅读笔记 <span aria-hidden="true">→</span></a>
+            </article>
+            <article class="note-card">
+                <div class="note-card-meta"><span>第 5 讲</span><span>2026 秋季</span></div>
+                <h2><a href="chapter-5.html">LR(0) 自动机与 SLR 分析表</a></h2>
+                <p>把项目、边、表格和分析栈连起来。用两个 id 看清归约后的 GOTO，再处理网安卷的优先级冲突。</p>
+                <a class="read-link" href="chapter-5.html">阅读笔记 <span aria-hidden="true">→</span></a>
+            </article>
+            <article class="note-card">
+                <div class="note-card-meta"><span>第 6 讲</span><span>2026 秋季</span></div>
+                <h2><a href="chapter-6.html">LR(1) 展望符与项目集</a></h2>
+                <p>用弘毅卷的二进制串算初态闭包，再给出后缀文法的全部规范 LR(1) 项目集和分析表。</p>
+                <a class="read-link" href="chapter-6.html">阅读笔记 <span aria-hidden="true">→</span></a>
+            </article>
+            <article class="note-card">
+                <div class="note-card-meta"><span>第 7 讲</span><span>2026 秋季</span></div>
+                <h2><a href="chapter-7.html">属性文法与语法制导翻译</a></h2>
+                <p>把字符串、二进制小数和中缀转后缀放在一起看。先定义一个结点要保存什么，再决定属性怎么传、动作放在哪。</p>
+                <a class="read-link" href="chapter-7.html">阅读笔记 <span aria-hidden="true">→</span></a>
+            </article>
+            <article class="note-card">
+                <div class="note-card-meta"><span>第 8 讲</span><span>2026 秋季</span></div>
+                <h2><a href="chapter-8.html">短路求值、回填与四元式</a></h2>
+                <p>给每个条件找真、假两个去处，再把空着的目标补上。用一段十二行四元式把 gen、M、N 和 nextlist 放回同一张纸。</p>
+                <a class="read-link" href="chapter-8.html">阅读笔记 <span aria-hidden="true">→</span></a>
+            </article>
+            <article class="note-card">
+                <div class="note-card-meta"><span>第 9 讲</span><span>2026 秋季</span></div>
+                <h2><a href="chapter-9.html">运行时存储、DAG 与循环优化</a></h2>
+                <p>从弘毅卷的数组越界和循环优化入手。用一张 DAG 追踪变量改写前后的值，找出真正能省掉的计算。</p>
+                <a class="read-link" href="chapter-9.html">阅读笔记 <span aria-hidden="true">→</span></a>
+            </article>
+            <article class="note-card">
+                <div class="note-card-meta"><span>第 10 讲</span><span>2026 秋季</span></div>
+                <h2><a href="chapter-10.html">考前两小时自测</a></h2>
+                <p>先在纸上写，再展开答案。按题型混排十五道短题，最后十分钟只看自己刚才写错的那一步。</p>
+                <a class="read-link" href="chapter-10.html">阅读笔记 <span aria-hidden="true">→</span></a>
+            </article>
+        </section>
+    </main>
+</body>
+</html>
