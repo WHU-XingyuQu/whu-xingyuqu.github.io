@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="先在纸上写，再展开答案。按题型混排十五道短题，最后十分钟只看自己刚才写错的那一步。">
-    <title>编译原理 · 第 10 讲 考前两小时自测 | 曲星宇</title>
+    <meta name="description" content="15 道自测题分为五组，涵盖自动机、文法与语法分析、属性与控制流、运行时存储和代码优化。每题可展开答案并回看相关例题。">
+    <title>编译原理 · 第 10 讲 自测题与易错点总结 | 曲星宇</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -20,15 +20,12 @@
         <article class="note-article" id="top">
             <header class="article-header">
                 <p class="eyebrow">编译原理 · 期末复习</p>
-                <h1>考前两小时自测</h1>
-                <p class="article-summary">先在纸上写，再展开答案。按题型混排十五道短题，最后十分钟只看自己刚才写错的那一步。</p>
+                <h1>自测题与易错点总结</h1>
+                <p class="article-summary">15 道自测题分为五组，涵盖自动机、文法与语法分析、属性与控制流、运行时存储和代码优化。每题可展开答案并回看相关例题。</p>
                 <div class="article-meta"><span>第 10 讲</span><span>2026 秋季</span><span>武汉大学期末速成攻略</span></div>
             </header>
             <div class="article-body text-note-body">
-<nav class="chapter-outline" aria-label="本讲目录"><h2>本讲内容</h2><ol><li><a href="#schedule">先把答案折起来</a></li><li><a href="#fa">第一组 · 自动机</a></li><li><a href="#cfg">第二组 · 文法与 LL</a></li><li><a href="#lr">第三组 · LR</a></li><li><a href="#translate">第四组 · 属性与控制流</a></li><li><a href="#opt">第五组 · 存储与优化</a></li><li><a href="#last">最后十分钟，按答题纸检查</a></li></ol></nav>
-<h2 id="schedule">先把答案折起来</h2>
-<p>这组题是根据我的错题改写的自测。已经做过一轮真题时，可以留出两小时按下面的顺序复查。若只剩十分钟，直接跳到<a href="#last">最后一遍检查</a>。</p>
-<div class="sheet" role="region" aria-label="冲刺顺序" tabindex="0"><table><thead><tr><th scope="col">用时</th><th scope="col">任务</th><th scope="col">动笔要求</th></tr></thead><tbody><tr><td>15 分钟</td><td>自动机</td><td>画图、写出正规式，再用一个反例试错</td></tr><tr><td>25 分钟</td><td>文法与 LL</td><td>两份改写，算一次可空串的后继</td></tr><tr><td>30 分钟</td><td>LR</td><td>走完整个串，重新算一次展望符</td></tr><tr><td>25 分钟</td><td>属性与回填</td><td>列一条属性传递链，给跳转编号</td></tr><tr><td>15 分钟</td><td>运行时与优化</td><td>画调用关系，算两轮归纳变量</td></tr><tr><td>10 分钟</td><td>回看错题</td><td>不看答案，重写刚才卡住的一步</td></tr></tbody></table></div>
+<nav class="chapter-outline" aria-label="本讲目录"><h2>本讲内容</h2><ol><li><a href="#fa">第一组 · 自动机</a></li><li><a href="#cfg">第二组 · 文法与 LL</a></li><li><a href="#lr">第三组 · LR</a></li><li><a href="#translate">第四组 · 属性与控制流</a></li><li><a href="#opt">第五组 · 存储与优化</a></li><li><a href="#last">易错点总结</a></li></ol></nav>
 <h2 id="fa">第一组 · 自动机</h2>
 <details><summary>01　要求“含 101”。已经匹配 1 又读到 1，转到哪里？接受态还要连边吗？</summary>
 <p>仍保留 1。接受态对 0 和 1 自环。拿 1101 和 1010 试一下，两个都应接受。若要求以 101 结尾，1010 就应拒绝。<a href="chapter-2.html#reverse">回看构造</a></p>
@@ -82,7 +79,7 @@ L → L*n | (S) | i | a    R → +SR | *nR | ε</code></pre>
 <details><summary>15　i、j、k 从 0 起步，每轮分别增加 1、2、1。3i+5j 如何递推？什么条件下能删掉 j、k？</summary>
 <p>初值 0，步长 13。用 2i、i 替代 j、k，确认其余用途已处理，循环出口不再需要原变量，或在出口恢复它们。再检查循环一次都不执行的情形。<a href="chapter-9.html#loop">回看弘毅第七题</a></p>
 </details>
-<h2 id="last">最后十分钟，按答题纸检查</h2>
+<h2 id="last">易错点总结</h2>
 <ul>
 <li><strong>文法名</strong>　当前小问写的是原文法、消二义文法、消左递归文法，还是拓广文法？</li>
 <li><strong>结束符</strong>　NFA 输入读完还可走 ε。FOLLOW 可含 #。LR 只剩 # 还能归约。</li>
@@ -91,7 +88,6 @@ L → L*n | (S) | i | a    R → +SR | *nR | ε</code></pre>
 <li><strong>跳转去向</strong>　then 执行完会不会误入 else？continue 会不会漏掉条件判断？break 真能离开循环吗？</li>
 <li><strong>优化前提</strong>　两次表达式之间操作数变过吗？出口要保留的名字还有值吗？</li>
 </ul>
-<p>如果考场上突然忘了完整步骤，先留下能确定的部分。自动机写一条接受路径，预测分析写一个冲突格，LR 先填确定的边，回填先标条件入口和出口。等后面的小问做完，再回来补。</p>
             </div>
         </article>
         <nav class="article-pagination" aria-label="相邻章节">
