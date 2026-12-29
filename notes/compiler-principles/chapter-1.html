@@ -3,9 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="按大题拆开五套 A 卷，找出能一起练的几问，再安排第一轮动笔和第二轮自测。">
-    <title>编译原理 · 第 1 讲 五套试卷，先做哪几题 | 曲星宇</title>
+    <meta name="description" content="对照五套武大期末 A 卷的分值分布，用一条赋值语句串起从词法分析到目标代码生成的全过程。">
+    <title>编译原理 · 第 1 讲 期末分值分布与课程体系 | 曲星宇</title>
     <link rel="stylesheet" href="styles.css">
+    <style>
+#pipeline {list-style:none;padding:0;margin:1.6rem 0;counter-reset:stage}
+#pipeline li {position:relative;display:grid;grid-template-columns:11.4rem 1fr;gap:1rem;counter-increment:stage;margin:0;padding:0 0 1.6rem 3rem;break-inside:avoid}
+#pipeline li:last-child {padding-bottom:0}
+#pipeline li:not(:last-child)::after {content:"";position:absolute;left:1rem;top:2rem;bottom:0;border-left:1px solid #b9cee4}
+#pipeline li::before {content:counter(stage,decimal-leading-zero);position:absolute;left:0;top:0;width:2rem;height:2rem;text-align:center;line-height:2rem;color:var(--primary-dark);background:#eaf3fc;border-radius:50%;font-size:.85rem;font-weight:700}
+#pipeline li div:first-child {font-size:.85rem;color:#51657b}
+#pipeline strong {display:block;font-size:1.06rem;color:#172033}
+#pipeline code {display:block;padding:.5rem .8rem;margin-top:.45rem;line-height:1.55;font-size:.9em;border-left:2px solid #9fbedf;background:#f4f8fc}
+@media (max-width:720px) {
+    #pipeline li {grid-template-columns:minmax(0,1fr);padding-left:2.65rem;gap:.35rem}
+    #pipeline code {padding:.5rem;font-size:.85em}
+}
+    </style>
 </head>
 <body>
     <header class="site-header">
@@ -20,37 +34,69 @@
         <article class="note-article" id="top">
             <header class="article-header">
                 <p class="eyebrow">编译原理 · 期末复习</p>
-                <h1>五套试卷，先做哪几题</h1>
-                <p class="article-summary">按大题拆开五套 A 卷，找出能一起练的几问，再安排第一轮动笔和第二轮自测。</p>
+                <h1>期末分值分布与课程体系</h1>
+                <p class="article-summary">对照五套武大期末 A 卷的分值分布，用一条赋值语句串起从词法分析到目标代码生成的全过程。</p>
                 <div class="article-meta"><span>第 1 讲</span><span>2026 秋季</span><span>武汉大学期末速成攻略</span></div>
             </header>
             <div class="article-body text-note-body">
-<nav class="chapter-outline" aria-label="本讲目录"><h2>本讲内容</h2><ol><li><a href="#papers">五套卷的分数花在哪里</a></li><li><a href="#versions">同一套题，文法换了几次</a></li><li><a href="#map">把一行程序放回整门课</a></li><li><a href="#plan">一天之内怎样排练习</a></li></ol></nav>
-<p>我复习到最后，最怕两件事。一是题看着很熟，合上答案却不知道第一行写什么。二是刚把左递归消完，下一问做 LR，又顺手沿用了改过的文法。</p>
-<p>这次考试我把所有题都写完了。回头看，最想推荐的练习是找一道好几个小问共用文法的题，<strong>每换一问，就在草稿纸上写下当前文法的名字和这一问要交的东西</strong>。写完一整道，再回去补概念。</p>
-<h2 id="papers">五套卷的分数花在哪里</h2>
-<p>用我复习时手头的五套武汉大学《编译原理》期末 A 卷做统计。每套 100 分，按大题的主要任务归类，一题只计一次。下表的“文法与 LL”包括文法设计、推导、二义性、文法改写和预测分析。“翻译”含独立的属性求值或中缀转后缀题。“控制流”含布尔跳转和回填。</p>
+<nav class="chapter-outline" aria-label="本讲目录"><h2>本讲内容</h2><ol><li><a href="#papers">五套 A 卷的分值分布</a></li><li><a href="#map">编译原理的课程体系</a></li></ol></nav>
+<h2 id="papers">五套 A 卷的分值分布</h2>
+<p>五套卷中，<strong>自动机、文法与 LL、LR 每卷合计 75–85 分，平均 81 分</strong>。其中，文法与 LL 平均 36 分，LR 平均 23 分，自动机平均 22 分。文法与 LL 在五套卷中都占分最多，卷间差异也最大，从 30 分到 45 分。</p>
 <div class="sheet" role="region" aria-label="五套 A 卷分数" tabindex="0"><table><thead><tr><th scope="col">学年与班型</th><th scope="col">自动机</th><th scope="col">文法与 LL</th><th scope="col">LR</th><th scope="col">前三项合计</th><th scope="col">翻译</th><th scope="col">控制流</th><th scope="col">存储与优化</th></tr></thead><tbody><tr><td>2022–23 网安二学期</td><td>20</td><td>40</td><td>20</td><td><strong>80</strong></td><td>10</td><td>10</td><td>0</td></tr><tr><td>2023–24 网安二学期</td><td>25</td><td>30</td><td>25</td><td><strong>80</strong></td><td>15</td><td>5</td><td>0</td></tr><tr><td>2023–24 网安三学期</td><td>20</td><td>45</td><td>20</td><td><strong>85</strong></td><td>0</td><td>15</td><td>0</td></tr><tr><td>2025–26 网安二学期</td><td>25</td><td>35</td><td>25</td><td><strong>85</strong></td><td>10</td><td>5</td><td>0</td></tr><tr><td>2025–26 弘毅一学期</td><td>20</td><td>30</td><td>25</td><td><strong>75</strong></td><td>10</td><td>0</td><td>15</td></tr></tbody></table></div>
-<p>五套卷的前三项合计 <strong>405 / 500 分</strong>。用它来排练习顺序很有用。样本中有四套网安卷，只有一套弘毅卷，计算机学院的同学尤其要留出时间看运行时存储和循环优化。这里的 0 只表示没有单独归入这一列的大题，例如网安三学期的翻译方案与四元式合在一道题里。</p>
-<p>以下各讲按学年、学期和题号标明真题出处，保留关键条件，推导和解答由我整理。自拟短题用于练单个步骤。统计不含我这次刚考完的卷子，也不代表下一次考试的分值安排。</p>
-<details><summary>想找原题练习？展开看逐卷题号</summary>
+<p>每卷满分 100 分，按大题的主要任务归类，每题只计一次。“文法与 LL”涵盖文法设计、推导、二义性、文法改写和预测分析。“翻译”统计单独考查属性求值或中缀转后缀的大题。“控制流”包括短路跳转和回填。</p>
+<p><strong>其余 15–25 分的构成随试卷变化。</strong> 网安四套卷都单独考了控制流。弘毅卷用 5 分考数组越界、10 分考循环优化。表中 0 表示该类没有单独计分，例如网安第三学期的翻译方案和四元式同属一道 15 分的控制流题。样本包括四套网安卷和一套弘毅卷，仅反映这五套卷的分布。</p>
+<details><summary>各卷题号与考点对照</summary>
 <div class="sheet" role="region" aria-label="题号索引" tabindex="0"><table><thead><tr><th scope="col">试卷</th><th scope="col">自动机</th><th scope="col">文法与 LL</th><th scope="col">LR</th><th scope="col">其余大题</th></tr></thead><tbody><tr><td>2022–23 网安二学期</td><td>二</td><td>一、三、四</td><td>五</td><td>六 开方与平方求值，七 循环与 break</td></tr><tr><td>2023–24 网安二学期</td><td>一</td><td>二、三</td><td>四</td><td>五 两种文法转后缀，六 continue</td></tr><tr><td>2023–24 网安三学期</td><td>一</td><td>二、三</td><td>四</td><td>五 repeat 的翻译方案和四元式</td></tr><tr><td>2025–26 网安二学期</td><td>一</td><td>二、三</td><td>四</td><td>五 字符串求值，六 短路跳转</td></tr><tr><td>2025–26 弘毅一学期</td><td>一</td><td>二、三</td><td>四</td><td>五 二进制求值，六 数组越界，七 循环优化</td></tr></tbody></table></div>
 </details>
-<h2 id="versions">同一套题，文法换了几次</h2>
-<p>拿 2025–26 学年网安第二学期 A 卷来说，第二至第五题共 70 分。起点只有一行，<code>i</code> 和 <code>a</code> 表示字符串变量和常量，<code>n</code> 表示重复次数。</p>
-<pre tabindex="0"><code>G₁    S → S + S | S * n | ( S ) | i | a</code></pre>
-<div class="sheet" role="region" aria-label="网安卷各问使用的文法" tabindex="0"><table><thead><tr><th scope="col">题目</th><th scope="col">拿哪份文法</th><th scope="col">动笔先写什么</th></tr></thead><tbody><tr><td><a href="chapter-3.html#ambiguity">二 · 20 分</a></td><td>从 G₁ 到 G₂</td><td>给同一串写两条最左推导，再分层写无二义文法</td></tr><tr><td><a href="chapter-4.html#conflict">三 · 15 分</a></td><td>先 G₁，再从 G₁ 得到 G₃</td><td>先求原文法的集合，再消左递归，用 G₃ 填表</td></tr><tr><td><a href="chapter-5.html#priority">四 · 25 分</a></td><td>拓广 G₁，借用 G₂ 的运算规则</td><td>保留原产生式编号，在冲突格比较优先级和结合性</td></tr><tr><td><a href="chapter-7.html#str">五 · 10 分</a></td><td>G₁ 的产生式与第四题的归约顺序</td><td>在树上标叶子值，每归约一次算一个父结点</td></tr></tbody></table></div>
-<blockquote><p>G₂ 保存题目规定的运算顺序，G₃ 用来检验预测分析是否可行。把 G₂ 拿去做第三题，可能恰好把题目要你找的冲突消掉了。</p></blockquote>
-<h2 id="map">把一行程序放回整门课</h2>
-<p>假设读到 <code>x = a + b * c</code>。词法分析把名字交给语法分析器，得到 <code>id = id + id * id</code>，各个 id 还带着各自的词素。语法分析决定先结合 <code>b * c</code>。语义分析可以查名字、检查类型，中间代码生成把树拆成下面三步。</p>
-<pre tabindex="0"><code>t1 = b * c
-t2 = a + t1
-x  = t2</code></pre>
-<p>若 t2 没有其他用途，可以让第二步直接写入 x。到了目标代码生成，再决定指令和寄存器。运行时环境回答的是执行到这里时，这次调用的 x 放在哪里。<strong>做题时先辨认输入和输出</strong>。输入一张自动机图，要求写正规式，和输入一棵树，要求写后缀式，用到的操作完全不同。</p>
-<h2 id="plan">一天之内怎样排练习</h2>
-<p>下面是净学习时间约六小时的一种安排。时间很少时，先做前三段，每段都留一张手写结果。已经完整刷过真题，可以直接去<a href="chapter-10.html">考前两小时自测</a>。</p>
-<div class="sheet" role="region" aria-label="一轮六小时安排" tabindex="0"><table><thead><tr><th scope="col">用时</th><th scope="col">练习材料</th><th scope="col">合上答案后留下什么</th></tr></thead><tbody><tr><td>50 分钟</td><td><a href="chapter-2.html">自动机</a>，网安 2023–24 二学期第一题</td><td>一张闭包表、一张最小图和一条正规式</td></tr><tr><td>70 分钟</td><td><a href="chapter-3.html">文法</a>和 <a href="chapter-4.html">LL</a>，网安 2025–26 二、三题</td><td>两份改写文法，圈出冲突格并写明来源</td></tr><tr><td>100 分钟</td><td><a href="chapter-5.html">SLR</a> 和 <a href="chapter-6.html">LR(1)</a>，弘毅第四题</td><td>一张表、一次完整分析、一次带展望符的闭包</td></tr><tr><td>65 分钟</td><td><a href="chapter-7.html">属性</a>和<a href="chapter-8.html">回填</a></td><td>一棵带值的树、一段带行号的跳转</td></tr><tr><td>40 分钟</td><td><a href="chapter-9.html">运行时与优化</a>，弘毅六、七题</td><td>一张地址图、一份优化前后对照</td></tr><tr><td>35 分钟</td><td>翻出做错的三问，换一个输入重做</td><td>每问能说清上次错在哪一步</td></tr></tbody></table></div>
-<p>第一轮按题型做，遇到卡点先把当时的栈、集合或行号保留下来。第二轮把题目打乱，只看题干，限自己一分钟写出第一步。复习里最有用的一次检查，是把 <code>id+id</code> 的第二个 <code>id</code> 也归约完。两个 id 都用同一条产生式，归约后却会走到不同的状态。</p>
+<h2 id="map">编译原理的课程体系</h2>
+<p>以 <code>x = a + b * c</code> 为例，假设四个变量都已声明为整型。编译器先识别字符组成的单词，确定运算结构，再检查含义并生成代码。下面沿用同一条语句，展示每个阶段把什么交给下一阶段。</p>
+<ol id="pipeline" aria-label="一条赋值语句在编译器中的六个阶段">
+    <li>
+        <div><strong>词法分析</strong><a href="chapter-2.html">正规式与自动机</a></div>
+        <div>把字符流切成单词，保留每个标识符对应的名字。
+            <code>id(x) = id(a) + id(b) * id(c)</code>
+        </div>
+    </li>
+    <li>
+        <div><strong>语法分析</strong><a href="chapter-3.html">文法</a> · <a href="chapter-4.html">LL</a> · <a href="chapter-5.html">SLR</a> · <a href="chapter-6.html">LR(1)</a></div>
+        <div>LL 从开始符号向下展开，LR 从输入向上归约。两种方法都要确定乘法先于加法结合。
+            <code>x = (a + (b * c))</code>
+        </div>
+    </li>
+    <li>
+        <div><strong>语义分析</strong><a href="chapter-7.html">属性文法与翻译</a></div>
+        <div>查符号表，计算表达式类型，检查右侧的结果能否赋给 x。
+            <code>int + (int * int) → int</code>
+        </div>
+    </li>
+    <li>
+        <div><strong>中间代码生成</strong><a href="chapter-8.html">三地址码与回填</a></div>
+        <div>按运算依赖拆出三地址码。遇到分支或循环，还需要为跳转确定目标地址。
+            <code>t1 = b * c<br>t2 = a + t1<br>x = t2</code>
+        </div>
+    </li>
+    <li>
+        <div><strong>代码优化</strong><a href="chapter-9.html#dag">DAG</a> · <a href="chapter-9.html#loop">循环优化</a></div>
+        <div>如果 t2 只用于给 x 赋值，可以让加法直接把结果写入 x。
+            <code>t1 = b * c<br>x = a + t1</code>
+        </div>
+    </li>
+    <li>
+        <div><strong>目标代码生成</strong><span>指令选择与寄存器分配</span></div>
+        <div>为乘积和求和结果分配寄存器。下面用允许内存操作数的伪汇编表示，R 是寄存器。
+            <code>LOAD R, b<br>MUL R, c<br>ADD R, a<br>STORE x, R</code>
+        </div>
+    </li>
+</ol>
+<h3>贯穿各阶段的知识</h3>
+<ul>
+<li><strong>符号表与错误处理</strong>　符号表记录名字、作用域、类型和存储位置。词法分析能把 <code>x</code> 识别成标识符，语义分析还要查明它指向哪条声明。漏掉乘号右侧的操作数属于语法错误，使用未声明的变量则属于语义错误。</li>
+<li><strong><a href="chapter-9.html#stack">运行时环境</a></strong>　如果 x 是函数的局部变量，递归调用时，同一个声明可以对应多次调用中的不同存储位置。活动记录、静态链和动态链解释目标代码如何找到所需的数据。</li>
+</ul>
+<h3 id="versions">一道题如何跨越不同阶段</h3>
+<p>以 2025–26 学年网安第二学期 A 卷为例，第二至第五题共 70 分，围绕同一份字符串文法展开。原文法 G₁ 中，<code>+</code> 表示拼接，<code>*n</code> 表示重复 n 次。</p>
+<div class="formula-block">G₁　S → S + S | S * n | ( S ) | i | a</div>
+<div class="sheet" role="region" aria-label="同一份文法在不同题目中的作用" tabindex="0"><table><thead><tr><th scope="col">题号与分值</th><th scope="col">课程内容</th><th scope="col">文法与任务</th></tr></thead><tbody><tr><td><a href="chapter-3.html#ambiguity">二 · 20 分</a></td><td>文法与二义性</td><td>证明 G₁ 有二义性，按优先级和结合性构造无二义文法 G₂</td></tr><tr><td><a href="chapter-4.html#conflict">三 · 15 分</a></td><td>自上而下分析</td><td>求 G₁ 的 FIRST、FOLLOW 集，直接从 G₁ 消左递归得到 G₃，分析预测表冲突</td></tr><tr><td><a href="chapter-5.html#priority">四 · 25 分</a></td><td>自下而上分析</td><td>拓广 G₁，用第二题规定的运算顺序消解 SLR 表中的冲突</td></tr><tr><td><a href="chapter-7.html#str">五 · 10 分</a></td><td>语法制导翻译</td><td>沿第四题的归约顺序计算字符串属性，得到附注语法树</td></tr></tbody></table></div>
             </div>
         </article>
         <nav class="article-pagination" aria-label="相邻章节">
